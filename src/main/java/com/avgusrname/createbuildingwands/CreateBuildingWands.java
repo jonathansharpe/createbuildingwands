@@ -73,6 +73,10 @@ public class CreateBuildingWands {
                     ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(),
                     StackedHalfLayerConfigScreen::new
             );
+            event.register(
+                    ModMenuTypes.COG_CONFIG_MENU.get(),
+                    CogConfigScreen::new
+            );
         }
 
         @SubscribeEvent
@@ -134,6 +138,9 @@ public class CreateBuildingWands {
                     }
                     if (menu instanceof StandardHalfLayerConfigMenu halfMenu) {
                         halfMenu.handleServerAxisChange(payload.value());
+                    }
+                    if (menu instanceof CogConfigMenu cogMenu) {
+                        cogMenu.handleServerAxisChange(payload.value());
                     }
                 }
                 case "half" -> {

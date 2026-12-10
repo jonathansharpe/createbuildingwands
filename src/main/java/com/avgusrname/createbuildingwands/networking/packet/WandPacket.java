@@ -6,12 +6,10 @@ import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.item.andesiteWand.AndesiteWandItem;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.ByteConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StandardHalfLayerConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.SlabConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StackedHalfLayerConfigMenu;
 import com.copycatsplus.copycats.content.copycat.bytes.CopycatByteBlock;
+import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
 import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
@@ -31,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public record WandPacket(WandCommand command, int value, Optional<WandMode> wandMode, InteractionHand hand) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<WandPacket> TYPE = new CustomPacketPayload.Type<>(
@@ -137,6 +136,20 @@ public record WandPacket(WandCommand command, int value, Optional<WandMode> wand
                         @Override
                         public @NotNull AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
                             return new StackedHalfLayerConfigMenu(id, inv, payload.hand());
+                        }
+                    }, buf -> buf.writeEnum(payload.hand()));
+                }
+                case CopycatCogWheelBlock copycatCogwheelBlock -> {
+                    CreateBuildingWands.LOGGER.info("[WandDebug] Opening CogConfigMenu");
+                    serverPlayer.openMenu(new MenuProvider() {
+                        @Override
+                        public @NotNull Component getDisplayName() {
+                            return Component.literal("Cogwheel Configuration");
+                        }
+
+                        @Override
+                        public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+                            return new CogConfigMenu(id, inv, payload.hand());
                         }
                     }, buf -> buf.writeEnum(payload.hand()));
                 }

@@ -16,6 +16,7 @@ import org.jetbrains.annotations.NotNull;
 
 public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> extends AbstractContainerScreen<T> {
     protected final Button[] partButtons;
+    protected boolean hasPartToggles() {return true;}
 
     protected MultiStateConfigScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

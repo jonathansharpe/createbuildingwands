@@ -2,10 +2,7 @@ package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.ByteConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StandardHalfLayerConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.SlabConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StackedHalfLayerConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -27,6 +24,9 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<SlabConfigMenu>> SLAB_CONFIG_MENU =
             registerMenuType("slab_config_menu", SlabConfigMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<CogConfigMenu>> COG_CONFIG_MENU =
+            registerMenuType("cog_config_menu", CogConfigMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<StandardHalfLayerConfigMenu>> STANDARD_HALF_LAYER_CONFIG_MENU =
             registerMenuType("half_layer_config_menu", StandardHalfLayerConfigMenu::new);

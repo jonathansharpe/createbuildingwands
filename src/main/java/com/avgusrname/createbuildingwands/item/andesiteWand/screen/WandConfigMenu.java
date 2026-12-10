@@ -1,8 +1,10 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.CogConfigMenu;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StandardHalfLayerConfigMenu;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.SlabConfigMenu;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StackedHalfLayerConfigMenu;
+import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
 import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
@@ -117,6 +119,7 @@ public class WandConfigMenu extends AbstractContainerMenu{
         if (block instanceof CopycatHalfLayerBlock) return StandardHalfLayerConfigMenu.createEmptyDefault();
         if (block instanceof CopycatSlabBlock) return SlabConfigMenu.createEmptyDefault();
         if (block instanceof CopycatStackedHalfLayerBlock) return StackedHalfLayerConfigMenu.createEmptyDefault();
+        if (block instanceof CopycatCogWheelBlock) return CogConfigMenu.createEmptyDefault();
         return WandMaterialComponent.createEmptyDefault();
     }
 
