@@ -4,6 +4,7 @@ import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.util.WandUtils;
+import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import net.minecraft.ChatFormatting;
@@ -44,6 +45,17 @@ public class WandConsumptionHelper {
     }
 
     /**
+     * deals with edge cases when placing down a multi state copycat block consumes a different number of items from parts that exist, like the cogwheel.
+     * @param block the block type
+     * @param activeParts the number of active parts
+     * @return the number of items that should be consumed
+     */
+    private int copycatItemsPerPlacement(Block block, long activeParts) {
+        if (block instanceof CopycatCogWheelBlock) return 1;
+        return (int) activeParts;
+    }
+
+    /**
      * gets the required materials for placement
      *
      * @param wand         wands data being accessed
@@ -61,7 +73,7 @@ public class WandConsumptionHelper {
 
             long activeParts = getActiveParts(multiState, component);
 
-            required.add(new ItemStack(copycatBlock.asItem(), (int) (count * activeParts)));
+            required.add(new ItemStack(copycatBlock.asItem(), count * copycatItemsPerPlacement(copycatBlock, activeParts)));
 
             MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
             Set<Item> seen = new HashSet<Item>();

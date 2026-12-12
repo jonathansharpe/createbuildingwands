@@ -201,4 +201,9 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
     protected abstract void onMaterialChanged(int slot, ItemStack stack);
     protected abstract boolean isPartActive(int slot);
     public abstract List<String> getOrderedKeys();
+
+    public void handleServerAxisChange(String axis) {}
+    public void handleServerHalfChange(String half) {}
+    public void handleServerLayerChange(String layerKey, int value) {}
+    public void handleServerFacingChange(String facing) {}
 }

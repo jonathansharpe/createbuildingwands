@@ -29,20 +29,22 @@ public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> ext
         CreateBuildingWands.LOGGER.info("[WandDebug] MultiStateConfigScreen init called, slotCount: {}", menu.slotCount);
         this.renderables.clear();
 
-        for (int i = 0; i < menu.slotCount; i++) {
-            CreateBuildingWands.LOGGER.info("[WandDebug] Creating button for slot {}", i);
-            int[] coords = this.menu.getComponentCoordinates(i);
-            int absoluteBtnX = this.leftPos + coords[0];
-            int absoluteBtnY = this.topPos + coords[1];
+        if (hasPartToggles()) {
+            for (int i = 0; i < menu.slotCount; i++) {
+                CreateBuildingWands.LOGGER.info("[WandDebug] Creating button for slot {}", i);
+                int[] coords = this.menu.getComponentCoordinates(i);
+                int absoluteBtnX = this.leftPos + coords[0];
+                int absoluteBtnY = this.topPos + coords[1];
 
-            final int index = i;
-            String key = menu.getOrderedKeys().get(i);
+                final int index = i;
+                String key = menu.getOrderedKeys().get(i);
 
-            this.partButtons[i] = Button.builder(Component.literal(formatKeyName(key)), button -> {
-                onPartButtonClicked(index);
-            }).bounds(absoluteBtnX, absoluteBtnY, MultiStateConfigMenu.BTN_WIDTH, MultiStateConfigMenu.BTN_HEIGHT).build();
+                this.partButtons[i] = Button.builder(Component.literal(formatKeyName(key)), button -> {
+                    onPartButtonClicked(index);
+                }).bounds(absoluteBtnX, absoluteBtnY, MultiStateConfigMenu.BTN_WIDTH, MultiStateConfigMenu.BTN_HEIGHT).build();
 
-            this.addRenderableWidget(this.partButtons[i]);
+                this.addRenderableWidget(this.partButtons[i]);
+            }
         }
 
         initExtraWidgets();

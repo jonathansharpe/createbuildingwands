@@ -33,6 +33,8 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<StackedHalfLayerConfigMenu>> STACKED_HALF_LAYER_CONFIG_MENU =
             registerMenuType("stacked_half_layer_config_menu",StackedHalfLayerConfigMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<BytePanelConfigMenu>> BYTE_PANEL_CONFIG_MENU = registerMenuType("byte_panel_config_menu", BytePanelConfigMenu::new);
     
     private static <T extends AbstractContainerMenu>DeferredHolder<MenuType<?>, MenuType<T>> registerMenuType(String name, IContainerFactory<T> factory) {
         return MENUS.register(name, () -> IMenuTypeExtension.create(factory));

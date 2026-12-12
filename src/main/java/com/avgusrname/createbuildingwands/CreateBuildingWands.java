@@ -53,30 +53,12 @@ public class CreateBuildingWands {
         @SubscribeEvent
         public static void registerMenuScreens(RegisterMenuScreensEvent event) {
             LOGGER.info("Registering WandConfigScreen...");
-            event.register(
-                    ModMenuTypes.WAND_CONFIG_MENU.get(),
-                    WandConfigScreen::new
-            );
-            event.register(
-                    ModMenuTypes.BYTE_CONFIG_MENU.get(),
-                    ByteConfigScreen::new
-            );
-            event.register(
-                    ModMenuTypes.SLAB_CONFIG_MENU.get(),
-                    SlabConfigScreen::new
-            );
-            event.register(
-                    ModMenuTypes.STANDARD_HALF_LAYER_CONFIG_MENU.get(),
-                    StandardHalfLayerConfigScreen::new
-            );
-            event.register(
-                    ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(),
-                    StackedHalfLayerConfigScreen::new
-            );
-            event.register(
-                    ModMenuTypes.COG_CONFIG_MENU.get(),
-                    CogConfigScreen::new
-            );
+            event.register( ModMenuTypes.WAND_CONFIG_MENU.get(), WandConfigScreen::new );
+            event.register( ModMenuTypes.BYTE_CONFIG_MENU.get(), ByteConfigScreen::new );
+            event.register( ModMenuTypes.SLAB_CONFIG_MENU.get(), SlabConfigScreen::new );
+            event.register( ModMenuTypes.STANDARD_HALF_LAYER_CONFIG_MENU.get(), StandardHalfLayerConfigScreen::new );
+            event.register( ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(), StackedHalfLayerConfigScreen::new );
+            event.register( ModMenuTypes.COG_CONFIG_MENU.get(), CogConfigScreen::new );
         }
 
         @SubscribeEvent
@@ -117,47 +99,19 @@ public class CreateBuildingWands {
         }
 
         private static void handleMultiStateTogglePacket(MultiStateTogglePacket payload, MultiStateConfigMenu menu) {
-            switch (payload.key()) {
-                case "toggle" -> {
-                    if (menu instanceof ByteConfigMenu byteMenu) {
-                        byteMenu.handleServerToggle(Integer.parseInt(payload.value()));
-                    }
-                    if (menu instanceof SlabConfigMenu slabMenu) {
-                        slabMenu.handleServerToggle(Integer.parseInt(payload.value()));
-                    }
-                    if (menu instanceof StandardHalfLayerConfigMenu halfMenu) {
-                        halfMenu.handleServerToggle(Integer.parseInt(payload.value()));
-                    }
-                    if (menu instanceof StackedHalfLayerConfigMenu stackedMenu) {
-                        stackedMenu.handleServerToggle(Integer.parseInt(payload.value()));
-                    }
-                }
-                case "axis" -> {
-                    if (menu instanceof SlabConfigMenu slabMenu) {
-                        slabMenu.handleServerAxisChange(payload.value());
-                    }
-                    if (menu instanceof StandardHalfLayerConfigMenu halfMenu) {
-                        halfMenu.handleServerAxisChange(payload.value());
-                    }
-                    if (menu instanceof CogConfigMenu cogMenu) {
-                        cogMenu.handleServerAxisChange(payload.value());
-                    }
-                }
-                case "half" -> {
-                    if (menu instanceof StandardHalfLayerConfigMenu halfMenu) halfMenu.handleServerHalfChange(payload.value());
-                }
-                case "layer_change" -> {
-                    if (menu instanceof HalfLayerConfigMenu halfMenu) {
 
-                        String[] parts = payload.value().split(":");
-                        halfMenu.handleServerLayerChange(parts[0], Integer.parseInt(parts[1]));
-                    }
+            String value = payload.value();
+
+            switch(payload.key()) {
+                case "toggle" -> menu.handleServerToggle(Integer.parseInt(value));
+                case "axis" -> menu.handleServerAxisChange(value);
+                case "half" -> menu.handleServerHalfChange(value);
+                case "facing" -> menu.handleServerFacingChange(value);
+                case "layer_change" -> {
+                    String [] parts = value.split(":");
+                    menu.handleServerLayerChange(parts[0], Integer.parseInt(parts[1]));
                 }
-                case "facing" -> {
-                    if (menu instanceof StackedHalfLayerConfigMenu stackedHalfMenu) {
-                        stackedHalfMenu.handleServerFacingChange(payload.value());
-                    }
-                }
+                default -> CreateBuildingWands.LOGGER.warn("Unknown multistate action: {}", payload.key());
             }
         }
     }
