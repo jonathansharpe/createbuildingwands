@@ -1,9 +1,7 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.CogConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StandardHalfLayerConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.SlabConfigMenu;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.StackedHalfLayerConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
+import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;

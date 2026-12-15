@@ -1,5 +1,6 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
+import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ModMenuTypes;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.util.WandUtils;
@@ -13,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+
+import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
 public class BytePanelConfigMenu extends MultiStateConfigMenu {
     public static final int SLOT_SIZE = 18;
@@ -65,9 +68,18 @@ public class BytePanelConfigMenu extends MultiStateConfigMenu {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
     }
 
+    public void handleServerFacingChange(String direction) {
+        if (this.wandItem.isEmpty()) return;
+
+        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+
+        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), current.withBlockStateProp(FACING_KEY, direction));
+        this.broadcastChanges();
+    }
+
     @Override
     protected boolean isPartActive(int slot) {
-        WandMaterialComponent component = WandUtils.getCurrentComponent(this.wandItem);
+        WandMaterialComponent component = getCurrentComponent(this.wandItem);
         return component.isActive(ORDERED_KEYS.get(slot));
     }
 

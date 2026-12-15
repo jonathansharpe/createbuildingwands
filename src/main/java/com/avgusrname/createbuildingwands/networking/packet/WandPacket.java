@@ -8,6 +8,7 @@ import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.item.andesiteWand.AndesiteWandItem;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
 
+import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
 import com.copycatsplus.copycats.content.copycat.bytes.CopycatByteBlock;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
@@ -150,6 +151,20 @@ public record WandPacket(WandCommand command, int value, Optional<WandMode> wand
                         @Override
                         public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
                             return new CogConfigMenu(id, inv, payload.hand());
+                        }
+                    }, buf -> buf.writeEnum(payload.hand()));
+                }
+                case CopycatBytePanelBlock copycatBytePanelBlock -> {
+                    CreateBuildingWands.LOGGER.info("[WandDebug] Opening BytePanelConfigMenu");
+                    serverPlayer.openMenu(new MenuProvider() {
+                        @Override
+                        public @NotNull Component getDisplayName() {
+                            return Component.literal("Byte Panel Configuration");
+                        }
+
+                        @Override
+                        public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player p) {
+                            return new BytePanelConfigMenu(id, inv, payload.hand());
                         }
                     }, buf -> buf.writeEnum(payload.hand()));
                 }

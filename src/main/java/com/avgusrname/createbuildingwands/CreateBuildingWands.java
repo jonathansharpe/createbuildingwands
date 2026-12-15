@@ -59,6 +59,7 @@ public class CreateBuildingWands {
             event.register( ModMenuTypes.STANDARD_HALF_LAYER_CONFIG_MENU.get(), StandardHalfLayerConfigScreen::new );
             event.register( ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(), StackedHalfLayerConfigScreen::new );
             event.register( ModMenuTypes.COG_CONFIG_MENU.get(), CogConfigScreen::new );
+            event.register(ModMenuTypes.BYTE_PANEL_CONFIG_MENU.get(), BytePanelConfigScreen::new );
         }
 
         @SubscribeEvent
