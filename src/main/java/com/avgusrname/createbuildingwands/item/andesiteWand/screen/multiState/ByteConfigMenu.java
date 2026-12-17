@@ -51,7 +51,7 @@ public class ByteConfigMenu extends MultiStateConfigMenu {
         int row = index % 4;
         int col = index / 4;
 
-        int columnWidth = BTN_WIDTH + 4 + SLOT_SIZE + H_SPACING;
+        int columnWidth = PART_WIDGET_WIDTH + SLOT_GAP + SLOT_SIZE + H_SPACING;
 
         int x = PANEL_INNER_X + (col * columnWidth);
         int y = PANEL_INNER_Y + (row * (BTN_HEIGHT + V_SPACING));

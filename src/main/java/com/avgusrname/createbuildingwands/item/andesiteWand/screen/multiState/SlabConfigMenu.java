@@ -20,6 +20,7 @@ import oshi.jna.platform.windows.PowrProf;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
@@ -88,6 +89,11 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
     }
 
     @Override
+    protected Set<String> getEditableProperties() {
+        return Set.of("axis", "half");
+    }
+
+    @Override
     protected boolean isPartActive(int slot) {
         return getCurrentComponent(this.wandItem).isActive(ORDERED_KEYS.get(slot));
     }
@@ -120,14 +126,6 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
         WandMaterialComponent current = getCurrentComponent(this.wandItem);
         this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),current.withBlockStateProp(AXIS_KEY, axis));
         this.broadcastChanges();
-    }
-
-    public String getCurrentAxis() {
-        WandMaterialComponent component = wandItem.getOrDefault(
-                ModDataComponents.WAND_MATERIALS.get(),
-                WandMaterialComponent.createEmptyDefault()
-        );
-        return component.blockStateProps().getOrDefault(AXIS_KEY, DEFAULT_AXIS);
     }
 
     @Override

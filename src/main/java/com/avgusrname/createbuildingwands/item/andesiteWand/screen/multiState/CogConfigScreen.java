@@ -1,21 +1,18 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
-import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
-import net.minecraft.client.gui.components.Button;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ChoiceControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ConfigControl;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.swing.*;
+import java.util.List;
+import java.util.Set;
 
 public class CogConfigScreen extends MultiStateConfigScreen<CogConfigMenu> {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "textures/gui/cog_config.png");
-
-    private Button btnAxisX, btnAxisY, btnAxisZ;
 
     public CogConfigScreen(CogConfigMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -25,44 +22,14 @@ public class CogConfigScreen extends MultiStateConfigScreen<CogConfigMenu> {
     }
 
     @Override
-    protected void initExtraWidgets() {
-        int axisY = this.topPos + 70;
-        int axisX = this.leftPos + MultiStateConfigMenu.PANEL_INNER_X;
-
-        btnAxisX = Button.builder(Component.literal("X"),
-                btn ->
-                sendAxisChange("x"))
-                .bounds(axisX, axisY, 30, 20).build();
-        btnAxisY = Button.builder(Component.literal("Y"),
-                        btn ->
-                                sendAxisChange("y"))
-                .bounds(axisX + 30, axisY, 30, 20).build();
-
-        btnAxisZ = Button.builder(Component.literal("Z"),
-                btn -> sendAxisChange("z"))
-                .bounds(axisX + 60, axisY, 30, 20).build();
-
-        this.addRenderableWidget(btnAxisX);
-        this.addRenderableWidget(btnAxisY);
-        this.addRenderableWidget(btnAxisZ);
-    }
-
-    @Override
-    protected void updateExtraWidgets(WandMaterialComponent component) {
-        String currentAxis = component.blockStateProps()
-                .getOrDefault(CogConfigMenu.AXIS_KEY, CogConfigMenu.DEFAULT_AXIS);
-
-        if (btnAxisX != null) btnAxisX.active = !currentAxis.equals("x");
-        if (btnAxisY != null) btnAxisY.active = !currentAxis.equals("y");
-        if (btnAxisZ != null) btnAxisZ.active = !currentAxis.equals("z");
-    }
-
-    private void sendAxisChange(String axis) {
-        PacketDistributor.sendToServer(new MultiStateTogglePacket("axis", axis));
+    protected List<ConfigControl> buildControls() {
+        return List.of(new ChoiceControl("axis", List.of("x","y","z"), "y"));
     }
 
     @Override
     protected ResourceLocation getTexture() { return TEXTURE; }
+
+    @Override protected boolean isPartToggleable(int index) { return false;}
 
     @Override
     protected String formatKeyName(String key) {
@@ -72,8 +39,5 @@ public class CogConfigScreen extends MultiStateConfigScreen<CogConfigMenu> {
             default -> key;
         };
     }
-
-    @Override
-    protected boolean hasPartToggles() { return false; }
 
 }

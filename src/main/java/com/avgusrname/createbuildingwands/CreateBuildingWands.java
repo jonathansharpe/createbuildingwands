@@ -112,6 +112,12 @@ public class CreateBuildingWands {
                     String [] parts = value.split(":");
                     menu.handleServerLayerChange(parts[0], Integer.parseInt(parts[1]));
                 }
+                case "property" -> {
+                    int split = value.indexOf(':');
+                    if (split > 0) {
+                        menu.handleServerPropertyChange(value.substring(0, split), value.substring(split + 1));
+                    }
+                }
                 default -> CreateBuildingWands.LOGGER.warn("Unknown multistate action: {}", payload.key());
             }
         }

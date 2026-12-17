@@ -15,12 +15,12 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
 public class CogConfigMenu extends MultiStateConfigMenu{
     public static final List<String> ORDERED_KEYS = List.of("cogwheel", "shaft");
-    public static final String TYPE_KEY = "type";
     public static final String AXIS_KEY = "axis";
     public static final String DEFAULT_AXIS = "y";
 
@@ -45,6 +45,11 @@ public class CogConfigMenu extends MultiStateConfigMenu{
         int x = PANEL_INNER_X;
         int y = PANEL_INNER_Y + (index * (BTN_HEIGHT + V_SPACING));
         return new int[]{x, y};
+    }
+
+    @Override
+    protected Set<String> getEditableProperties() {
+        return Set.of("axis");
     }
 
     @Override

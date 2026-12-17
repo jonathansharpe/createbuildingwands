@@ -2,10 +2,12 @@ package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ConfigControl;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -14,9 +16,20 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> extends AbstractContainerScreen<T> {
+    private List<ConfigControl> controls = List.of();
+    protected List<ConfigControl> buildControls() {
+        return List.of();
+    }
+
+    protected int controlsOriginX() { return MultiStateConfigMenu.PANEL_INNER_X; }
+    protected int controlsOriginY() { return 70; }
+
     protected final Button[] partButtons;
-    protected boolean hasPartToggles() {return true;}
+
+    protected boolean isPartToggleable(int index) { return true; }
 
     protected MultiStateConfigScreen(T menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -29,25 +42,35 @@ public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> ext
         CreateBuildingWands.LOGGER.info("[WandDebug] MultiStateConfigScreen init called, slotCount: {}", menu.slotCount);
         this.renderables.clear();
 
-        if (hasPartToggles()) {
-            for (int i = 0; i < menu.slotCount; i++) {
-                CreateBuildingWands.LOGGER.info("[WandDebug] Creating button for slot {}", i);
-                int[] coords = this.menu.getComponentCoordinates(i);
-                int absoluteBtnX = this.leftPos + coords[0];
-                int absoluteBtnY = this.topPos + coords[1];
+        for (int i = 0; i < menu.slotCount; i++) {
+            int[] c = menu.getComponentCoordinates(i);
+            int x = leftPos + c[0];
+            int y = topPos + c[1];
+            String key = menu.getOrderedKeys().get(i);
 
+            if (isPartToggleable(i)) {
                 final int index = i;
-                String key = menu.getOrderedKeys().get(i);
-
-                this.partButtons[i] = Button.builder(Component.literal(formatKeyName(key)), button -> {
-                    onPartButtonClicked(index);
-                }).bounds(absoluteBtnX, absoluteBtnY, MultiStateConfigMenu.BTN_WIDTH, MultiStateConfigMenu.BTN_HEIGHT).build();
-
-                this.addRenderableWidget(this.partButtons[i]);
+                partButtons[i] = Button.builder(Component.literal(formatKeyName(key)),
+                        b -> onPartButtonClicked(index))
+                        .bounds(x, y, MultiStateConfigMenu.PART_WIDGET_WIDTH, MultiStateConfigMenu.BTN_HEIGHT)
+                        .build();
+                addRenderableWidget(partButtons[i]);
+            }
+            else {
+                StringWidget label = new StringWidget(
+                        x, y, MultiStateConfigMenu.PART_WIDGET_WIDTH, MultiStateConfigMenu.BTN_HEIGHT, Component.literal(formatKeyName(key)), this.font);
+                label.alignLeft();
+                addRenderableWidget(label);
             }
         }
 
-        initExtraWidgets();
+        controls = buildControls();
+        int y = this.topPos + controlsOriginY();
+        for (ConfigControl control : controls) {
+            control.init(this::addRenderableWidget, this.leftPos + controlsOriginX(), y);;
+            y += control.height() + 6;
+        }
+
         updateButtonMessages();
     }
 
@@ -87,7 +110,7 @@ public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> ext
             btn.setMessage(Component.literal(formatKeyName(key) + (isActive ? ": ON" : ": OFF")));
         }
 
-        updateExtraWidgets(component);
+        controls.forEach(c -> c.update(component));
     }
 
     protected void onPartButtonClicked(int index) {

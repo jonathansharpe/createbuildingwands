@@ -20,6 +20,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
@@ -39,6 +40,11 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
     public static final int PANEL_INNER_X = 12;
     public static final int PANEL_INNER_Y = 18;
 
+    public static final int PART_WIDGET_WIDTH = BTN_WIDTH;
+    public static final int SLOT_GAP = 4;
+
+    public static int slotX(int widgetX) { return widgetX + PART_WIDGET_WIDTH + SLOT_GAP; }
+    public static int slotY(int widgetY) { return widgetY + (BTN_HEIGHT - SLOT_SIZE) / 2 + 1; }
 
     protected MultiStateConfigMenu(MenuType<?> type, int containerId, Inventory playerInventory, InteractionHand hand, int slotCount) {
         super(type, containerId);
@@ -52,10 +58,8 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
         );
 
         for (int i = 0; i < slotCount; i++) {
-            int[] coords = getComponentCoordinates(i);
-            int slotX = coords[0] + BTN_WIDTH + 4;
-            int slotY = coords[1] + 1;
-            this.addSlot(new SlotItemHandler(materialSlotHandler, i, slotX, slotY));
+            int[] c = getComponentCoordinates(i);
+            this.addSlot(new SlotItemHandler(materialSlotHandler, i, slotX(c[0]), slotY(c[1])));
         }
 
         for (int row = 0; row < 3; row++) {
@@ -105,6 +109,19 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
                 WandMaterialComponent.fromStorage(storage, current.blockStateProps(), registries));
 
         this.broadcastChanges();
+    }
+
+    protected Set<String> getEditableProperties() {
+        return Set.of();
+    }
+
+    public void handleServerPropertyChange(String propKey, String value) {
+        if (wandItem.isEmpty()) return;
+        if (!getEditableProperties().contains(propKey)) return;
+
+        wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
+                getCurrentComponent(wandItem).withBlockStateProp(propKey, value));
+        broadcastChanges();
     }
 
     public void handleServerToggle(int slotId) {
