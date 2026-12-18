@@ -108,10 +108,6 @@ public class CreateBuildingWands {
                 case "axis" -> menu.handleServerAxisChange(value);
                 case "half" -> menu.handleServerHalfChange(value);
                 case "facing" -> menu.handleServerFacingChange(value);
-                case "layer_change" -> {
-                    String [] parts = value.split(":");
-                    menu.handleServerLayerChange(parts[0], Integer.parseInt(parts[1]));
-                }
                 case "property" -> {
                     int split = value.indexOf(':');
                     if (split > 0) {

@@ -8,4 +8,5 @@ public interface ConfigControl {
     void init (Consumer<AbstractWidget> add, int originX, int originY);
     void update (WandMaterialComponent component);
     int height();
+    default int partIndex() { return -1; }
 }

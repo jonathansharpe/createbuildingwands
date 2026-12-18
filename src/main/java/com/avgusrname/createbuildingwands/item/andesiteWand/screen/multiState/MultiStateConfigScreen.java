@@ -8,6 +8,7 @@ import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePack
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -65,10 +66,19 @@ public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> ext
         }
 
         controls = buildControls();
-        int y = this.topPos + controlsOriginY();
+        int freeY = topPos + controlsOriginY();
         for (ConfigControl control : controls) {
-            control.init(this::addRenderableWidget, this.leftPos + controlsOriginX(), y);;
-            y += control.height() + 6;
+            int part = control.partIndex();
+            if (part >= 0) {
+                int[] c =  menu.getComponentCoordinates(part);
+                int x = leftPos + MultiStateConfigMenu.slotX(c[0]) + MultiStateConfigMenu.SLOT_SIZE + MultiStateConfigMenu.SLOT_GAP;
+                int y = topPos + c[1];
+                control.init(this::addRenderableWidget, x, y);
+            }
+            else {
+                control.init(this::addRenderableWidget, leftPos + controlsOriginX(), freeY);
+                freeY += control.height() + 6;
+            }
         }
 
         updateButtonMessages();
@@ -111,6 +121,38 @@ public abstract class MultiStateConfigScreen<T extends MultiStateConfigMenu> ext
         }
 
         controls.forEach(c -> c.update(component));
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        GuiEventListener focused = this.getFocused();
+        if (focused instanceof LayerSliderWidget slider && this.isDragging()) {
+            return slider.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased (double mouseX, double mouseY, int button) {
+        GuiEventListener focused = this.getFocused();
+        if (focused instanceof LayerSliderWidget slider) {
+            slider.mouseReleased(mouseX, mouseY, button);
+            this.setDragging(false);
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        for (GuiEventListener child: this.children()) {
+            if (child instanceof LayerSliderWidget slider && slider.mouseClicked(mouseX, mouseY, button)) {
+                this.setFocused(slider);
+                this.setDragging(true);
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     protected void onPartButtonClicked(int index) {

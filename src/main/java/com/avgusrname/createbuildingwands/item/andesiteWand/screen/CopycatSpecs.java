@@ -1,6 +1,7 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
+import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
 import net.minecraft.world.level.block.Block;
 
@@ -24,6 +25,14 @@ public final class CopycatSpecs {
                 Set.of("axis"),
                 true,
                 "Configure Slab"
+        ));
+        SPECS.put(CopycatHalfLayerBlock.class, new CopycatConfigSpec(
+                List.of("negative_layers", "positive_layers"),
+                true,
+                Map.of("axis", "x", "half", "bottom"),
+                Set.of("axis", "half"),
+                true,
+                "Configure Half Layer"
         ));
     }
 

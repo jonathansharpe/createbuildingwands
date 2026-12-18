@@ -1,12 +1,19 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
+import com.avgusrname.createbuildingwands.Config;
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ChoiceControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ConfigControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.SliderControl;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public abstract class HalfLayerConfigScreen extends MultiStateConfigScreen<HalfLayerConfigMenu> {
@@ -50,26 +57,14 @@ public abstract class HalfLayerConfigScreen extends MultiStateConfigScreen<HalfL
         );
     }
 
-    protected void initExtraWidgets() {
-        for (int i = 0; i < HalfLayerConfigMenu.ORDERED_KEYS.size(); i++) {
-            int[] coords = this.menu.getComponentCoordinates(i);
-            int btnX = this.leftPos + coords[0];
-            int btnY = this.topPos + coords[1];
-
-            int sliderX = btnX + MultiStateConfigMenu.BTN_WIDTH + 4 + MultiStateConfigMenu.SLOT_SIZE + MultiStateConfigMenu.H_SPACING;
-            LayerSliderWidget slider = getSlider(btnY, i, sliderX);
-            CreateBuildingWands.LOGGER.info("[WandDebug] slider: {}, bounds: X = {}, Y= {}, W= {}, H= {}", slider, sliderX, btnY, slider.getWidth(), slider.getHeight());
-
-            if (i == 0) {
-                negativeSlider = slider;
-            }
-            else {
-                positiveSlider = slider;
-            }
-
-            this.addRenderableWidget(slider);
-        }
+    @Override
+    protected List<ConfigControl> buildControls() {
+        List<ConfigControl> controls = new ArrayList<>(buildPropertyControls());
+        controls.add(new SliderControl(0, HalfLayerConfigMenu.NEGATIVE_LAYERS_KEY, "Layers", HalfLayerConfigMenu.MIN_LAYERS, HalfLayerConfigMenu.MAX_LAYERS, HalfLayerConfigMenu.DEFAULT_LAYERS));
+        controls.add(new SliderControl(1, HalfLayerConfigMenu.POSITIVE_LAYERS_KEY, "Layers", HalfLayerConfigMenu.MIN_LAYERS, HalfLayerConfigMenu.MAX_LAYERS, HalfLayerConfigMenu.DEFAULT_LAYERS));
     }
+
+    protected abstract List<ConfigControl> buildPropertyControls();
 
     protected abstract ResourceLocation getTexture();
 

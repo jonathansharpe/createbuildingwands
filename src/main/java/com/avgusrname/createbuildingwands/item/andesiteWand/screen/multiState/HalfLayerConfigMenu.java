@@ -12,7 +12,10 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
 import java.awt.*;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
@@ -50,6 +53,19 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
     @Override
     protected void onMaterialChanged(int slot, ItemStack stack) {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
+    }
+
+    protected Set<String> extraEditableProperties() { return Set.of(); }
+
+    @Override
+    protected Set<String> getEditableProperties() {
+        Set<String> props = new HashSet<>(Set.of(NEGATIVE_LAYERS_KEY, POSITIVE_LAYERS_KEY));
+        props.addAll(extraEditableProperties());
+        return props;
+    }
+
+    public static Map<String, String> commonDefaults() {
+        return Map.of(NEGATIVE_LAYERS_KEY, "1", POSITIVE_LAYERS_KEY, "1");
     }
 
     @Override
@@ -101,14 +117,6 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
         }
 
         this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), updated);
-        this.broadcastChanges();
-    }
-
-    public void handleServerLayerChange(String layerKey, int value) {
-        if (this.wandItem.isEmpty()) return;
-        int newLayers = Math.clamp(value, MIN_LAYERS, MAX_LAYERS);
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
-                getCurrentComponent(this.wandItem).withBlockStateProp(layerKey, String.valueOf(newLayers)));
         this.broadcastChanges();
     }
 

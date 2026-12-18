@@ -1,5 +1,6 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
+import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandConfigMenu;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
@@ -115,9 +116,21 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
         return Set.of();
     }
 
+    // TODO fix the sliders not changing the value
     public void handleServerPropertyChange(String propKey, String value) {
         if (wandItem.isEmpty()) return;
         if (!getEditableProperties().contains(propKey)) return;
+        // if statement to check if the property is a positive layers or negative layers
+        if (propKey.endsWith("_layers")) {
+            try {
+                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] propKey: {}", propKey);
+                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] value: {}", value);
+                int v = Integer.parseInt(value);
+                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] v: {}", v);
+                if (v < HalfLayerConfigMenu.MIN_LAYERS || v > HalfLayerConfigMenu.MAX_LAYERS) return;
+            }
+            catch (NumberFormatException e) { return; }
+        }
 
         wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
                 getCurrentComponent(wandItem).withBlockStateProp(propKey, value));
@@ -221,6 +234,5 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
 
     public void handleServerAxisChange(String axis) {}
     public void handleServerHalfChange(String half) {}
-    public void handleServerLayerChange(String layerKey, int value) {}
     public void handleServerFacingChange(String facing) {}
 }
