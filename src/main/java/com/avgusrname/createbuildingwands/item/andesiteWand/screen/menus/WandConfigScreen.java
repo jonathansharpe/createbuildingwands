@@ -1,11 +1,13 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.item.WandMode;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.WandModeScrollWidget;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.networking.packet.WandPacket;
 import com.avgusrname.createbuildingwands.networking.packet.WandPacket.WandCommand;
 import com.avgusrname.createbuildingwands.util.WandUtils;
-import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import net.minecraft.client.Minecraft;

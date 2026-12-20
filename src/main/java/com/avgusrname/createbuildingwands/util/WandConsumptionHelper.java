@@ -1,14 +1,13 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand;
+package com.avgusrname.createbuildingwands.util;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatConfigSpec;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatSpecs;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
-import com.avgusrname.createbuildingwands.util.WandUtils;
-import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
+import com.ibm.icu.impl.ReplaceableUCharacterIterator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
@@ -19,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 import java.util.*;
+
+import static com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.GenericConfigMenu.parseIntOr;
 
 public class WandConsumptionHelper {
     public WandConsumptionHelper() {
@@ -34,7 +35,7 @@ public class WandConsumptionHelper {
      * @param count        number of blocks attempting to be placed
      * @return true if the placement can go through, false if not
      */
-    boolean consumeItemsForPlacement(ServerPlayer player, ItemStack wand, Block blockToPlace, int count) {
+    public boolean consumeItemsForPlacement(ServerPlayer player, ItemStack wand, Block blockToPlace, int count) {
         if (player.isCreative()) return true;
 
         List<ItemStack> required = getRequiredItemsForPlacement(wand, blockToPlace, count, player.level().registryAccess());
@@ -59,37 +60,49 @@ public class WandConsumptionHelper {
         List<ItemStack> required = new ArrayList<>();
 
         // if its a multi state copycat
-        if (copycatBlock instanceof IMultiStateCopycatBlock multiState) {
-            WandMaterialComponent component = WandUtils.getCurrentComponent(wand);
+        if (!(copycatBlock instanceof IMultiStateCopycatBlock multiState)) {
+            WandMaterialComponent component = wand.getOrDefault(
+                    ModDataComponents.WAND_MATERIALS.get(), WandMaterialComponent.createEmptyDefault()
+            );
 
-            long activeParts = getActiveParts(multiState, component);
+            int perPlacement = CopycatSpecs.get(copycatBlock)
+                    .filter(s -> s.partStyle().hasSlider())
+                    .map(s -> s.partKeys().stream()
+                            .mapToInt(k -> parseIntOr(component.blockStateProps().get(k), 0))
+                            .sum())
+                    .orElse(1);
 
-            boolean multiply = CopycatSpecs.get(copycatBlock)
-                    .map(CopycatConfigSpec::partsMultiplyItemCost)
-                    .orElse(true);
-            int perPlacement = multiply ? (int) activeParts : 1;
+            perPlacement = Math.max(1, perPlacement);
 
             required.add(new ItemStack(copycatBlock.asItem(), count * perPlacement));
 
-            MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
-            Set<Item> seen = new HashSet<>();
-            for (String key : multiState.storageProperties()) {
-                if (!isValueActive(component.blockStateProps().get(key))) {
-                    continue;
-                }
-                MaterialItemStorage.MaterialItem item = storage.getMaterialItem(key);
-                if (item == null || item.consumedItem().isEmpty()) {
-                    continue;
-                }
-                if (seen.add(item.consumedItem().getItem())) {
-                    required.add(new ItemStack(item.consumedItem().getItem(), count));
-                }
-            }
-        } else {
-            required.add(new ItemStack(copycatBlock.asItem(), count));
             Block regularBlock = wand.get(ModDataComponents.WAND_BLOCK_REGULAR.get());
-            if (regularBlock != null) {
-                boolean add = required.add(new ItemStack(regularBlock.asItem(), count));
+            if (regularBlock != null) required.add(new ItemStack(regularBlock.asItem(), count));
+            return required;
+        }
+        WandMaterialComponent component = WandUtils.getCurrentComponent(wand);
+
+        long activeParts = getActiveParts(multiState, component);
+
+        boolean multiply = CopycatSpecs.get(copycatBlock)
+                .map(CopycatConfigSpec::partsMultiplyItemCost)
+                .orElse(true);
+        int perPlacement = multiply ? (int) activeParts : 1;
+
+        required.add(new ItemStack(copycatBlock.asItem(), count * perPlacement));
+
+        MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
+        Set<Item> seen = new HashSet<>();
+        for (String key : multiState.storageProperties()) {
+            if (!isValueActive(component.blockStateProps().get(key))) {
+                continue;
+            }
+            MaterialItemStorage.MaterialItem item = storage.getMaterialItem(key);
+            if (item == null || item.consumedItem().isEmpty()) {
+                continue;
+            }
+            if (seen.add(item.consumedItem().getItem())) {
+                required.add(new ItemStack(item.consumedItem().getItem(), count));
             }
         }
 

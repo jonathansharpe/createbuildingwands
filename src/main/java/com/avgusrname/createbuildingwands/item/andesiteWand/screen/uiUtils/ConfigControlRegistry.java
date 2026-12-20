@@ -1,9 +1,10 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils;
 
 import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
+import com.copycatsplus.copycats.content.copycat.slice.CopycatSliceBlock;
 import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.vertical_half_layer.CopycatVerticalHalfLayerBlock;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +31,9 @@ public final class ConfigControlRegistry {
                 new ChoiceControl("facing", List.of("north", "south", "east", "west"), "north")));
         MAP.put(CopycatBytePanelBlock.class, () -> List.of(
                 new ChoiceControl("facing", List.of("north", "south", "east", "west", "up", "down"), "north")));
+        MAP.put(CopycatSliceBlock.class, () -> List.of(
+                new ChoiceControl("facing", List.of("north", "south", "east", "west"), "north"),
+                new ChoiceControl("half", List.of("top", "bottom"), "bottom")));
     }
 
     public static List<ConfigControl> get(Block block) {

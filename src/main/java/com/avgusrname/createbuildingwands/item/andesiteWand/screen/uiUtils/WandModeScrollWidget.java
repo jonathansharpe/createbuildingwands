@@ -1,4 +1,4 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.mojang.blaze3d.systems.RenderSystem;

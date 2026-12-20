@@ -1,11 +1,10 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
-import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
-import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
-import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
-import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
-import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ModMenuTypes;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.WandBlockSlot;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.WandSlotHandler;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlock;
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 import net.minecraft.core.component.DataComponentType;
@@ -33,7 +32,6 @@ public class WandConfigMenu extends AbstractContainerMenu{
 
     private final InteractionHand wandHand;
     private final ItemStack wandItem;
-    private final Player player;
 
     private final int initialModeIndex;
 
@@ -50,7 +48,6 @@ public class WandConfigMenu extends AbstractContainerMenu{
 
         this.wandHand = pHand;
         this.wandItem = pPlayerInventory.player.getItemInHand(pHand);
-        this.player = pPlayerInventory.player;
 
         this.initialModeIndex = this.wandItem.getOrDefault(
                 ModDataComponents.WAND_MODE.get(), WandMode.SINGLE).ordinal();

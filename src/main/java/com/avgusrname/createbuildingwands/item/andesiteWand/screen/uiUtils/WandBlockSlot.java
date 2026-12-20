@@ -1,4 +1,4 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;

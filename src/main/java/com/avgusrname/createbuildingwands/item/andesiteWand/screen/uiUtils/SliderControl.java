@@ -1,10 +1,10 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils;
 
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.swing.*;
 import java.util.function.Consumer;
 
 public class SliderControl implements ConfigControl {
@@ -12,14 +12,12 @@ public class SliderControl implements ConfigControl {
     private final String propKey;
     private final String label;
     private final int min, max, defaultValue;
-    private final String activeCheckKey;
     private LayerSliderWidget slider;
     private int lastSynced = -1;
 
     public SliderControl(int partIndex, String propKey, String label, int min, int max, int defaultValue) {
         this.partIndex = partIndex; this.propKey = propKey; this.label = label;
         this.min = min; this.max = max; this.defaultValue = defaultValue;
-        this.activeCheckKey = propKey;
     }
 
     @Override public int partIndex() { return partIndex; }

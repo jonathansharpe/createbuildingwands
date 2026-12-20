@@ -1,11 +1,12 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.GenericConfigMenu;
 import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
 import com.copycatsplus.copycats.content.copycat.bytes.CopycatByteBlock;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
+import com.copycatsplus.copycats.content.copycat.slice.CopycatSliceBlock;
 import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.vertical_half_layer.CopycatVerticalHalfLayerBlock;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ import java.util.Optional;
 public final class CopycatSpecs {
     private static final Map<Class< ? extends Block>, CopycatConfigSpec> SPECS = new LinkedHashMap<>();
 
+    // add copycat specs here so the menu knows what to build and the block knows how to place it
     static {
         SPECS.put(CopycatCogWheelBlock.class,
                 CopycatConfigSpec.of("Cog", GenericConfigMenu::new)
@@ -70,6 +72,11 @@ public final class CopycatSpecs {
                         .parts(PartStyle.TOGGLE, "bottom_left", "bottom_right", "top_left", "top_right")
                         .defaults(Map.of("facing", "south"))
                         .editable("facing", "bottom_left", "bottom_right", "top_left", "top_right"));
+        SPECS.put(CopycatSliceBlock.class,
+                CopycatConfigSpec.of("Slice", GenericConfigMenu::new)
+                        .parts(PartStyle.SLIDER, "layers")
+                        .defaults(Map.of("facing", "north", "layers", "1", "half", "bottom"))
+                        .editable("facing", "layers", "half"));
     }
 
     private CopycatSpecs() {}

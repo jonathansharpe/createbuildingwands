@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.*;
 
 public record WandMaterialComponent(CompoundTag materialData, Map<String, String> blockStateProps) {
+    public static final String SINGLE_PART_KEY = "material";
+
     public static WandMaterialComponent createEmptyDefault() {
         return new WandMaterialComponent(new CompoundTag(), new HashMap<>());
     }
@@ -35,10 +37,14 @@ public record WandMaterialComponent(CompoundTag materialData, Map<String, String
         return withBlockStateProp(key, String.valueOf(active));
     }
 
+    public static Set<String> partKeysFor(Block block) {
+        return block instanceof IMultiStateCopycatBlock ms
+                ? ms.storageProperties()
+                : Set.of(SINGLE_PART_KEY);
+    }
+
     public MaterialItemStorage toStorage(Block copycatBlock, HolderLookup.Provider registries) {
-        MaterialItemStorage storage = MaterialItemStorage.create(
-                ((IMultiStateCopycatBlock) copycatBlock).storageProperties()
-        );
+        MaterialItemStorage storage = MaterialItemStorage.create(partKeysFor(copycatBlock));
         storage.deserialize(materialData, registries);
         return storage;
     }

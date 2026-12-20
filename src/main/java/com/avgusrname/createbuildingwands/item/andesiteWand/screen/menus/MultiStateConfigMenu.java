@@ -1,10 +1,11 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus;
 
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatConfigSpec;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatSpecs;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.PartStyle;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.MultiStateMaterialSlotHandler;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.HolderLookup;
@@ -55,7 +56,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
         Block copycat = player.getItemInHand(hand).get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
         this.spec = CopycatSpecs.get(copycat).orElseThrow(
                 () -> new IllegalStateException("No config spec for " + copycat));
-        this.slotCount = spec.partKeys().size();
+        this.slotCount = spec.partStyle().hasMaterialSlot() ? spec.partKeys().size() : 0;
 
         this.materialSlotHandler = new MultiStateMaterialSlotHandler(
                 slotCount, this, this::onMaterialChanged, this::isPartActive);
@@ -80,7 +81,9 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
     public Block getCopycatBlock() { return getWandStack().get(ModDataComponents.WAND_BLOCK_COPYCAT.get()); }
     public List<String> getOrderedKeys() { return spec.partKeys(); }
 
-    private int rowCount() { return (int) Math.ceil(slotCount / (double) spec.columns()); }
+    private int rowCount() {
+        return Math.max(1, (int) Math.ceil(spec.partKeys().size() / (double) spec.columns()));
+    }
     private int choiceRows() {
         return (int) spec.editableProps().stream().filter(p -> !spec.partKeys().contains(p)).count();
     }
@@ -102,7 +105,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
     public boolean isPartActiveFromComponent(WandMaterialComponent c, int slot) {
         String v = c.blockStateProps().get(spec.partKeys().get(slot));
         return switch (spec.partStyle()) {
-            case FIXED -> true;
+            case FIXED, SLIDER -> true;
             case TOGGLE -> "true".equals(v);
             case COUNT -> parseIntOr(v, 0) > 0;
         };

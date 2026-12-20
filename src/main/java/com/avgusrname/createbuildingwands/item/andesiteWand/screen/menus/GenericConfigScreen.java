@@ -1,7 +1,12 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus;
 
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.MultiStateConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ConfigControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ConfigControlRegistry;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.SliderControl;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -13,7 +18,6 @@ import net.minecraft.world.inventory.Slot;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,9 +81,9 @@ public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMe
     private void buildControls() {
         List<ConfigControl> all = new ArrayList<>(ConfigControlRegistry.get(menu.getCopycatBlock()));
 
-        if (spec.partStyle() == PartStyle.COUNT) {
-            for (int i = 0; i < menu.slotCount; i++) {
-                all.add(new SliderControl(i, menu.getOrderedKeys().get(i), "Layers", spec.minCount(), spec.maxCount(), spec.minCount()));
+        if (spec.partStyle().hasSlider()) {
+            for (int i = 0; i < spec.partKeys().size(); i++) {
+                all.add(new SliderControl(i, spec.partKeys().get(i), "Layers", spec.minCount(), spec.maxCount(), spec.minCount()));
             }
         }
         controls = all;
@@ -89,8 +93,9 @@ public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMe
             int part = control.partIndex();
             if (part >= 0) {
                 int [] c = menu.getComponentCoordinates(part);
-                int x = leftPos + MultiStateConfigMenu.slotX(c[0])
-                        + MultiStateConfigMenu.SLOT_SIZE + MultiStateConfigMenu.SLOT_GAP;
+                int x = spec.partStyle().hasMaterialSlot()
+                        ? leftPos + MultiStateConfigMenu.slotX(c[0]) + MultiStateConfigMenu.SLOT_SIZE + MultiStateConfigMenu.SLOT_GAP
+                        : leftPos + c[0];
                 control.init(this::addRenderableWidget, x, topPos + c[1]);
             }
             else {
@@ -101,7 +106,8 @@ public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMe
     }
 
     private int controlsOriginY() {
-        int rows = (int) Math.ceil(menu.slotCount / (double) spec.columns());
+        int parts = Math.max(1, spec.partKeys().size());
+        int rows = (int) Math.ceil(parts / (double) spec.columns());
         return MultiStateConfigMenu.PANEL_INNER_Y + rows * (MultiStateConfigMenu.BTN_HEIGHT + MultiStateConfigMenu.V_SPACING) + 4;
     }
 

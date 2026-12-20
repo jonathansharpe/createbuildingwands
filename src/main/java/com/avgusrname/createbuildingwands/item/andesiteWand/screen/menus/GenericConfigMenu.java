@@ -1,11 +1,14 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.MultiStateConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ModMenuTypes;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.util.WandUtils;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
-import com.electronwill.nightconfig.core.serde.ValueSerializerProvider;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.FriendlyByteBuf;
@@ -92,7 +95,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
         CopycatConfigSpec s = spec();
         String value = c.blockStateProps().get(s.partKeys().get(slot));
         return switch (s.partStyle()) {
-            case FIXED -> true;
+            case FIXED, SLIDER -> true;
             case TOGGLE -> "true".equals(value);
             case COUNT -> parseIntOr(value, 0) > 0;
         };
@@ -112,7 +115,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
     @Override
     public void handleServerToggle(int slotId) {
         CopycatConfigSpec s = spec();
-        if (s.partStyle() == PartStyle.FIXED) return;
+        if (!spec.partStyle().hasToggle()) return;
         if (slotId < 0  || slotId >= s.partKeys().size()) return;
         if (getWandItem().isEmpty()) return;
 

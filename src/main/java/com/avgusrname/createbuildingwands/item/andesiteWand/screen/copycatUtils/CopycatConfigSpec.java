@@ -1,4 +1,6 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils;
+
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.MenuFactory;
 
 import java.util.List;
 import java.util.Map;

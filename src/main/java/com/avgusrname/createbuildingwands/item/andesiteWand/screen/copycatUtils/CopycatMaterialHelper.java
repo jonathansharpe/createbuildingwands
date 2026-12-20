@@ -1,4 +1,4 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.networking.packet.ForceRedrawPacket;
@@ -31,7 +31,7 @@ public class CopycatMaterialHelper {
      * @param <T>   type varies i guess
      * @return the properties after modification
      */
-    static <T extends Comparable<T>> BlockState applyProperty(BlockState state, Property<T> prop, String value) {
+    public static <T extends Comparable<T>> BlockState applyProperty(BlockState state, Property<T> prop, String value) {
         return prop.getValue(value)
                 .map(v -> state.setValue(prop, v))
                 .orElse(state);
@@ -46,7 +46,7 @@ public class CopycatMaterialHelper {
      * @param oldState the previous block state
      * @param newState the new block state to update the old one to
      */
-    void syncBE(Level level, BlockPos pos, BlockEntity be, BlockState oldState, BlockState newState) {
+    public void syncBE(Level level, BlockPos pos, BlockEntity be, BlockState oldState, BlockState newState) {
         if (be == null) {
             return;
         }
@@ -84,7 +84,7 @@ public class CopycatMaterialHelper {
      * @param context the context surrounding the block
      * @return the block state of the block
      */
-    BlockState getOrientedBlockState(Block block, BlockPlaceContext context) {
+    public BlockState getOrientedBlockState(Block block, BlockPlaceContext context) {
 
         BlockState state = block.getStateForPlacement(context);
 
@@ -99,7 +99,7 @@ public class CopycatMaterialHelper {
      * @param materialState state to apply to the block
      * @param consumedItem  items to consume
      */
-    void applyCopycatMaterial(Level level, BlockPos pos, BlockState materialState, ItemStack consumedItem) {
+    public void applyCopycatMaterial(Level level, BlockPos pos, BlockState materialState, ItemStack consumedItem) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) return;
 

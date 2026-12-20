@@ -3,7 +3,9 @@ package com.avgusrname.createbuildingwands;
 
 import com.avgusrname.createbuildingwands.item.ModItems;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.*;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.MultiStateConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.WandConfigScreen;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.GenericConfigScreen;
 import com.avgusrname.createbuildingwands.networking.packet.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

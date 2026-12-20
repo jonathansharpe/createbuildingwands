@@ -1,4 +1,4 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils;
 
 import com.avgusrname.createbuildingwands.util.WandUtils;
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlock;

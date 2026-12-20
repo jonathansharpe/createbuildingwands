@@ -1,12 +1,11 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand;
+package com.avgusrname.createbuildingwands.util;
 
-import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandPlacementContext;
-import com.avgusrname.createbuildingwands.util.BlockPlaceHelper;
-import com.avgusrname.createbuildingwands.util.WandUtils;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatMaterialHelper;
+import com.copycatsplus.copycats.foundation.copycat.ICopycatBlockEntity;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlockEntity;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
@@ -26,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.List;
+import java.util.Set;
 
 public class WandPlacementHelper {
     private final CopycatMaterialHelper copycatMaterialHelper;
@@ -45,7 +45,7 @@ public class WandPlacementHelper {
      * @return true if the placement succeeded, false if not
      */
 
-    boolean placeBlock(ServerPlayer player, BlockPos pos, WandPlacementContext ctx) {
+    public boolean placeBlock(ServerPlayer player, BlockPos pos, WandPlacementContext ctx) {
 
         Level level = player.level();
 
@@ -61,60 +61,51 @@ public class WandPlacementHelper {
         WandMaterialComponent materialComponent = WandUtils.getCurrentComponent(player.getItemInHand(InteractionHand.MAIN_HAND));
 
         BlockState finalStateToPlace = stateToPlace;
+        Block block = ctx.blockToPlace();
+        Set<String> storageKeys = block instanceof IMultiStateCopycatBlock ms
+                ? ms.storageProperties() : Set.of();
 
-        if (ctx.blockToPlace() instanceof IMultiStateCopycatBlock copycatBlock) {
-
-            for (Property<?> prop : ctx.blockToPlace().defaultBlockState().getProperties()) {
-                if (prop instanceof BooleanProperty boolProp && copycatBlock.storageProperties().contains(boolProp.getName())) {
-                    finalStateToPlace = finalStateToPlace.setValue(boolProp, false);
-                }
-                String value = materialComponent.blockStateProps().get(prop.getName());
-                if (value == null) continue;
+        for (Property<?> prop : block.defaultBlockState().getProperties()) {
+            if (prop instanceof BooleanProperty b && storageKeys.contains(b.getName())) {
+                finalStateToPlace = finalStateToPlace.setValue(b, false);
+            }
+            String value = materialComponent.blockStateProps().get(prop.getName());
+            if (value != null) {
                 finalStateToPlace = CopycatMaterialHelper.applyProperty(finalStateToPlace, prop, value);
             }
-
-            if (!WandConsumptionHelper.isAnyActive(copycatBlock, materialComponent)) {
-                player.displayClientMessage(
-                        Component.literal("No parts are enabled, cannot place block").withStyle(ChatFormatting.RED),
-                        true
-                );
-                return false;
-            }
-
-            BlockState oldState = level.getBlockState(pos);
-            if (!level.setBlock(pos, finalStateToPlace, Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE)) {
-                return false;
-            }
-
-            BlockEntity targetBE = level.getBlockEntity(pos);
-            if (!(targetBE instanceof IMultiStateCopycatBlockEntity copycatMock)) {
-                return false;
-            }
-
-            copycatMock.init();
-            MaterialItemStorage wandStorage = materialComponent.toStorage((Block) copycatBlock, player.level().registryAccess());
-            MaterialItemStorage beStorage = copycatMock.getMaterialItemStorage();
-
-            WandConsumptionHelper.getSeenItems(wandStorage, beStorage);
-
-            copycatMaterialHelper.syncBE(level, pos, targetBE, oldState, finalStateToPlace);
-        } else {
-            // non-multistate copycat block logic
-            Block regularBlock = player.getItemInHand(InteractionHand.MAIN_HAND)
-                    .get(ModDataComponents.WAND_BLOCK_REGULAR.get());
-
-            BlockState oldState = level.getBlockState(pos);
-            if (!level.setBlock(pos, finalStateToPlace, Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE)) {
-                return false;
-            }
-
-            assert regularBlock != null;
-            BlockState materialState = regularBlock.defaultBlockState();
-            ItemStack consumedItem = new ItemStack(regularBlock.asItem());
-            copycatMaterialHelper.applyCopycatMaterial(level, pos, materialState, consumedItem);
-
-            copycatMaterialHelper.syncBE(level, pos, level.getBlockEntity(pos), oldState, finalStateToPlace);
         }
+
+        if (block instanceof IMultiStateCopycatBlock ms && !WandConsumptionHelper.isAnyActive(ms, materialComponent)) {
+            player.displayClientMessage(
+                    Component.literal("No parts are enabled, cannot place block").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+
+        BlockState oldState = level.getBlockState(pos);
+        if (!level.setBlock(pos, finalStateToPlace, Block.UPDATE_NEIGHBORS | Block.UPDATE_KNOWN_SHAPE)) return false;
+
+        BlockEntity targetBE = level.getBlockEntity(pos);
+        if (targetBE == null) return false;
+
+        MaterialItemStorage wandStorage = materialComponent.toStorage(block, player.level().registryAccess());
+
+        if (targetBE instanceof IMultiStateCopycatBlockEntity multi) {
+            multi.init();
+            WandConsumptionHelper.getSeenItems(wandStorage, multi.getMaterialItemStorage());
+        }
+        else if (targetBE instanceof ICopycatBlockEntity single) {
+            Block texture = player.getItemInHand(InteractionHand.MAIN_HAND).get(ModDataComponents.WAND_BLOCK_REGULAR.get());
+            if (texture != null) {
+                single.setMaterial(texture.defaultBlockState());;
+                single.setConsumedItem(new ItemStack(texture.asItem()));
+                single.notifyUpdate();
+            }
+        }
+        else {
+            return false;
+        }
+
+        copycatMaterialHelper.syncBE(level, pos, targetBE, oldState, finalStateToPlace);
         return true;
     }
 
@@ -127,7 +118,7 @@ public class WandPlacementHelper {
      * @param context context or something
      * @return true if the placement succeeded, false if not
      */
-    boolean placeMultiple(WandMode mode, ServerPlayer player, ItemStack wand, BlockPlaceContext context) {
+    public boolean placeMultiple(WandMode mode, ServerPlayer player, ItemStack wand, BlockPlaceContext context) {
         Level level = player.level();
         if (level.isClientSide) {
             return false;

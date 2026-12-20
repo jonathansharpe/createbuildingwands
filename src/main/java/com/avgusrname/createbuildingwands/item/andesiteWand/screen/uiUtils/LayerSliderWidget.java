@@ -1,13 +1,11 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils;
 
-import com.avgusrname.createbuildingwands.CreateBuildingWands;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
-import java.util.function.IntConsumer;
 
+// TODO this class could possibly be renamed to just SliderWidget if its not used exclusively for the layers at some point
 public class LayerSliderWidget extends AbstractSliderButton {
     private final int min, max;
     private final String label;
