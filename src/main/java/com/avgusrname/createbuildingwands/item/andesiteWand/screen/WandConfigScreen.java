@@ -5,12 +5,6 @@ import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.networking.packet.WandPacket;
 import com.avgusrname.createbuildingwands.networking.packet.WandPacket.WandCommand;
 import com.avgusrname.createbuildingwands.util.WandUtils;
-import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBlock;
-import com.copycatsplus.copycats.content.copycat.bytes.CopycatByteBlock;
-import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
-import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
-import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
-import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.mojang.blaze3d.systems.RenderSystem;
 
@@ -76,17 +70,6 @@ public class WandConfigScreen extends AbstractContainerScreen<WandConfigMenu> {
         updateConfigureButton();
     }
 
-    private String getConfigButtonLabel(Block block) {
-        // TODO make these names more automated
-        if (block instanceof CopycatByteBlock) return "Configure Byte";
-        if (block instanceof CopycatSlabBlock) return "Configure Slab";
-        if (block instanceof CopycatHalfLayerBlock) return "Configure Half Layer";
-        if (block instanceof CopycatStackedHalfLayerBlock) return "Configure Stacked Half Layer";
-        if (block instanceof CopycatCogWheelBlock) return "Configure Cogwheel";
-        if (block instanceof CopycatBytePanelBlock) return "Configure Byte Panel";
-        return "Configure";
-    }
-
     @Override
     public void render(@NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         updateConfigureButton();
@@ -94,12 +77,13 @@ public class WandConfigScreen extends AbstractContainerScreen<WandConfigMenu> {
     }
 
     private void updateConfigureButton() {
-        Block copycatBlock = WandUtils.getCopycatBlock(this.menu.getWandItem());
-        boolean shouldShow = copycatBlock instanceof IMultiStateCopycatBlock;
+        Block copycat = WandUtils.getCopycatBlock(this.menu.getWandItem());
+        Optional<CopycatConfigSpec> spec = CopycatSpecs.get(copycat);
+        boolean shouldShow = spec.isPresent();
 
         if (shouldShow && configureButton == null) {
             CreateBuildingWands.LOGGER.info("[WandDebug] Configure button clicked, sending packet");
-            configureButton = Button.builder(Component.literal(getConfigButtonLabel(copycatBlock)), button -> {
+            configureButton = Button.builder(Component.literal(spec.get().buttonLabel()), button -> {
                 PacketDistributor.sendToServer(new WandPacket(
                         WandCommand.OPEN_MULTISTATE_CONFIG_MENU,
                         0,

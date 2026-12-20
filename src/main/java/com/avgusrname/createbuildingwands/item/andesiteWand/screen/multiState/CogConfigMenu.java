@@ -15,7 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
@@ -25,7 +24,7 @@ public class CogConfigMenu extends MultiStateConfigMenu{
     public static final String DEFAULT_AXIS = "y";
 
     public CogConfigMenu(int containerId, Inventory playerInventory, InteractionHand hand) {
-        super(ModMenuTypes.COG_CONFIG_MENU.get(), containerId, playerInventory, hand, 2);
+        super(ModMenuTypes.COG_CONFIG_MENU.get(), containerId, playerInventory, hand);
         loadSlotsFromWand();
     }
 
@@ -48,26 +47,15 @@ public class CogConfigMenu extends MultiStateConfigMenu{
     }
 
     @Override
-    protected Set<String> getEditableProperties() {
-        return Set.of("axis");
-    }
-
-    @Override
-    protected int getInventoryY() { return 100; }
-
-    @Override
-    protected int getHotbarY() { return 158; }
-
-    @Override
     protected void onMaterialChanged(int slot, ItemStack stack) {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
     }
 
     public void handleServerAxisChange(String axis) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), current.withBlockStateProp(AXIS_KEY, axis));
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(), current.withBlockStateProp(AXIS_KEY, axis));
         this.broadcastChanges();
     }
 

@@ -6,7 +6,6 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialC
 import com.avgusrname.createbuildingwands.util.WandUtils;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -15,12 +14,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import oshi.jna.platform.windows.PowrProf;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
@@ -31,7 +28,7 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
     public static final String DEFAULT_AXIS = "y";
 
     public SlabConfigMenu(int containerId, Inventory playerInventory, InteractionHand hand) {
-        super(ModMenuTypes.SLAB_CONFIG_MENU.get(), containerId, playerInventory, hand, 2);
+        super(ModMenuTypes.SLAB_CONFIG_MENU.get(), containerId, playerInventory, hand);
         loadSlotsFromWand();
     }
 
@@ -47,10 +44,10 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
 
     @Override
     public void handleServerToggle(int slotId) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
         String partKey = ORDERED_KEYS.get(slotId);
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
 
         boolean currentlyActive = current.isActive(partKey);
         boolean nowActive = !currentlyActive;
@@ -76,7 +73,7 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
 
         if (!nowActive) {
             HolderLookup.Provider registries = player.level().registryAccess();
-            MaterialItemStorage storage = updated.toStorage(wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
+            MaterialItemStorage storage = updated.toStorage(getWandStack().get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
             storage.storeMaterialItem(partKey, new MaterialItemStorage.MaterialItem(
                     AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY
             ));
@@ -84,18 +81,13 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
             materialSlotHandler.setStackInSlot(slotId, ItemStack.EMPTY);;
         }
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), updated);
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(), updated);
         this.broadcastChanges();
     }
 
     @Override
-    protected Set<String> getEditableProperties() {
-        return Set.of("axis", "half");
-    }
-
-    @Override
     protected boolean isPartActive(int slot) {
-        return getCurrentComponent(this.wandItem).isActive(ORDERED_KEYS.get(slot));
+        return getCurrentComponent(getWandStack()).isActive(ORDERED_KEYS.get(slot));
     }
 
     @Override
@@ -106,25 +98,15 @@ public class SlabConfigMenu extends MultiStateConfigMenu {
     }
 
     @Override
-    protected int getInventoryY() {
-        return 100;
-    }
-
-    @Override
-    protected int getHotbarY() {
-        return 158;
-    }
-
-    @Override
     protected void onMaterialChanged(int slot, ItemStack stack) {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
     }
 
     public void handleServerAxisChange(String axis) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),current.withBlockStateProp(AXIS_KEY, axis));
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(),current.withBlockStateProp(AXIS_KEY, axis));
         this.broadcastChanges();
     }
 

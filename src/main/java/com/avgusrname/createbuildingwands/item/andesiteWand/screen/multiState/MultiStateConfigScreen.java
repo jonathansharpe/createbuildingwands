@@ -3,6 +3,7 @@ package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ConfigControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.LayerSliderWidget;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.GuiGraphics;

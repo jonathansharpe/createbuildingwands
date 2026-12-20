@@ -53,13 +53,15 @@ public class CreateBuildingWands {
         @SubscribeEvent
         public static void registerMenuScreens(RegisterMenuScreensEvent event) {
             LOGGER.info("Registering WandConfigScreen...");
-            event.register( ModMenuTypes.WAND_CONFIG_MENU.get(), WandConfigScreen::new );
-            event.register( ModMenuTypes.BYTE_CONFIG_MENU.get(), ByteConfigScreen::new );
-            event.register( ModMenuTypes.SLAB_CONFIG_MENU.get(), SlabConfigScreen::new );
-            event.register( ModMenuTypes.STANDARD_HALF_LAYER_CONFIG_MENU.get(), StandardHalfLayerConfigScreen::new );
-            event.register( ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(), StackedHalfLayerConfigScreen::new );
-            event.register( ModMenuTypes.COG_CONFIG_MENU.get(), CogConfigScreen::new );
-            event.register(ModMenuTypes.BYTE_PANEL_CONFIG_MENU.get(), BytePanelConfigScreen::new );
+            event.register(ModMenuTypes.WAND_CONFIG_MENU.get(), WandConfigScreen::new );
+//            event.register(ModMenuTypes.BYTE_CONFIG_MENU.get(), ByteConfigScreen::new );
+//            event.register(ModMenuTypes.SLAB_CONFIG_MENU.get(), SlabConfigScreen::new );
+//            event.register(ModMenuTypes.STANDARD_HALF_LAYER_CONFIG_MENU.get(), StandardHalfLayerConfigScreen::new );
+//            event.register(ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(), StackedHalfLayerConfigScreen::new );
+//            event.register(ModMenuTypes.VERTICAL_HALF_LAYER_CONFIG_MENU.get(), VerticalHalfLayerConfigScreen::new );
+//            event.register(ModMenuTypes.COG_CONFIG_MENU.get(), CogConfigScreen::new );
+//            event.register(ModMenuTypes.BYTE_PANEL_CONFIG_MENU.get(), BytePanelConfigScreen::new );
+            event.register(ModMenuTypes.GENERIC_CONFIG_MENU.get(), GenericConfigScreen::new);
         }
 
         @SubscribeEvent
@@ -105,11 +107,9 @@ public class CreateBuildingWands {
 
             switch(payload.key()) {
                 case "toggle" -> menu.handleServerToggle(Integer.parseInt(value));
-                case "axis" -> menu.handleServerAxisChange(value);
-                case "half" -> menu.handleServerHalfChange(value);
-                case "facing" -> menu.handleServerFacingChange(value);
                 case "property" -> {
                     int split = value.indexOf(':');
+                    CreateBuildingWands.LOGGER.info("[handleMultiStateTogglePacket] menu is: {}", menu);
                     if (split > 0) {
                         menu.handleServerPropertyChange(value.substring(0, split), value.substring(split + 1));
                     }

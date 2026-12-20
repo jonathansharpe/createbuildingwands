@@ -3,6 +3,7 @@ package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.*;
+import net.minecraft.core.DefaultedMappedRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -33,6 +34,11 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<StackedHalfLayerConfigMenu>> STACKED_HALF_LAYER_CONFIG_MENU =
             registerMenuType("stacked_half_layer_config_menu",StackedHalfLayerConfigMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<VerticalHalfLayerConfigMenu>> VERTICAL_HALF_LAYER_CONFIG_MENU =
+            registerMenuType("vertical_half_layer_config_screen", VerticalHalfLayerConfigMenu::new);
+
+    public static final DeferredHolder<MenuType<?>, MenuType<GenericConfigMenu>> GENERIC_CONFIG_MENU = registerMenuType("generic_config_menu", GenericConfigMenu::new);
 
     public static final DeferredHolder<MenuType<?>, MenuType<BytePanelConfigMenu>> BYTE_PANEL_CONFIG_MENU = registerMenuType("byte_panel_config_menu", BytePanelConfigMenu::new);
     

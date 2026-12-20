@@ -10,23 +10,20 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
 public class MultiStateMaterialSlotHandler extends ItemStackHandler {
     private final AbstractContainerMenu menu;
-    private final ItemStack wandItem;
-    private final OnMaterialChanged onChanged;
+    private final BiConsumer<Integer, ItemStack> onChanged;
     private final IntPredicate isPartActive;
 
-    @FunctionalInterface
-    public interface OnMaterialChanged {
-        void onChange(int slot, ItemStack stack);
-    }
-
-    public MultiStateMaterialSlotHandler(int size, AbstractContainerMenu menu, ItemStack wandItem, OnMaterialChanged onChanged, IntPredicate isPartActive) {
+    public MultiStateMaterialSlotHandler(int size,
+                                         AbstractContainerMenu menu,
+                                         BiConsumer<Integer, ItemStack> onChanged,
+                                         IntPredicate isPartActive) {
         super(size);
         this.menu = menu;
-        this.wandItem = wandItem;
         this.onChanged = onChanged;
         this.isPartActive = isPartActive;
     }
@@ -62,7 +59,7 @@ public class MultiStateMaterialSlotHandler extends ItemStackHandler {
 
     @Override
     protected void onContentsChanged(int slot) {
-        onChanged.onChange(slot, getStackInSlot(slot));
+        onChanged.accept(slot, getStackInSlot(slot));
         menu.broadcastChanges();
     }
 }

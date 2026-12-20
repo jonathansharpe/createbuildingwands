@@ -1,10 +1,10 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState.LayerSliderWidget;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import javax.swing.*;
 import java.util.function.Consumer;
 
 public class SliderControl implements ConfigControl {
@@ -14,6 +14,7 @@ public class SliderControl implements ConfigControl {
     private final int min, max, defaultValue;
     private final String activeCheckKey;
     private LayerSliderWidget slider;
+    private int lastSynced = -1;
 
     public SliderControl(int partIndex, String propKey, String label, int min, int max, int defaultValue) {
         this.partIndex = partIndex; this.propKey = propKey; this.label = label;
@@ -40,6 +41,10 @@ public class SliderControl implements ConfigControl {
     public void update(WandMaterialComponent c) {
         int current = parse(c.blockStateProps().get(propKey));
         slider.active = current > 0;
-        if (!slider.isDragging() && current > 0) slider.setValueSilently(current);
+
+        if (current > 0 && current != lastSynced) {
+            lastSynced = current;
+            slider.setValue(current);
+        }
     }
 }

@@ -1,4 +1,4 @@
-package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
+package com.avgusrname.createbuildingwands.item.andesiteWand.screen;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import net.minecraft.client.Minecraft;
@@ -11,21 +11,18 @@ import java.util.function.IntConsumer;
 public class LayerSliderWidget extends AbstractSliderButton {
     private final int min, max;
     private final String label;
-    private final IntConsumer onCommit;
+    private final Consumer<Integer> onValueChanged;
+    private int lastSent;
 
-    public LayerSliderWidget(int x, int y, int width, int height, String label, int min, int max, int initial, IntConsumer onCommit) {
+    public LayerSliderWidget(int x, int y, int width, int height, String label, int min, int max, int initial, Consumer<Integer> onValueChanged) {
         super(x, y, width, height, Component.empty(), (double)(initial - min) / (max - min));
-        this.min = min; this.max = max; this.label = label; this.onCommit = onCommit;
+        this.min = min; this.max = max; this.label = label; this.onValueChanged = onValueChanged;
+        this.lastSent = initial;
         updateMessage();
     }
 
     public int getValue() {
         return min + (int) Math.round(value * (max - min));
-    }
-
-    public void setValueSilently(int v) {
-        this.value = (double) (Math.clamp(v, min, max) - min) / (max - min);
-        updateMessage();
     }
 
     @Override
@@ -35,20 +32,16 @@ public class LayerSliderWidget extends AbstractSliderButton {
 
     @Override
     protected void applyValue() {
-        // sent on mouse release instead
-    }
-
-    public boolean isDragging() { return this.isFocused() && Minecraft.getInstance().mouseHandler.isLeftPressed(); }
-
-    @Override
-    public void onRelease(double mouseX, double mouseY) {
-        super.onRelease(mouseX, mouseY);
-        CreateBuildingWands.LOGGER.info("[onRelease] triggered");
-        onCommit.accept(getValue());
+        int v = getValue();
+        if (v == lastSent) return;
+        lastSent = v;
+        onValueChanged.accept(v);
     }
 
     public void setValue(int newValue) {
+        int v = Math.clamp(newValue, min, max);
         this.value = (double)(newValue - min) / (max - min);
+        this.lastSent = v;
         updateMessage();
     }
 }

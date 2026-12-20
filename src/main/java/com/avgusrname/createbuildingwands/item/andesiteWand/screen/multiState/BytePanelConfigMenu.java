@@ -40,7 +40,7 @@ public class BytePanelConfigMenu extends MultiStateConfigMenu {
     }
 
     public BytePanelConfigMenu(int pContainerId, Inventory pPlayerInventory, InteractionHand pHand) {
-        super(ModMenuTypes.BYTE_PANEL_CONFIG_MENU.get(), pContainerId, pPlayerInventory, pHand, 4);
+        super(ModMenuTypes.BYTE_PANEL_CONFIG_MENU.get(), pContainerId, pPlayerInventory, pHand);
         loadSlotsFromWand();
     }
 
@@ -58,28 +58,22 @@ public class BytePanelConfigMenu extends MultiStateConfigMenu {
     }
 
     @Override
-    protected int getInventoryY() { return 132; }
-
-    @Override
-    protected int getHotbarY() { return 190; }
-
-    @Override
     protected void onMaterialChanged(int slot, ItemStack stack) {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
     }
 
     public void handleServerFacingChange(String direction) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), current.withBlockStateProp(FACING_KEY, direction));
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(), current.withBlockStateProp(FACING_KEY, direction));
         this.broadcastChanges();
     }
 
     @Override
     protected boolean isPartActive(int slot) {
-        WandMaterialComponent component = getCurrentComponent(this.wandItem);
+        WandMaterialComponent component = getCurrentComponent(getWandStack());
         return component.isActive(ORDERED_KEYS.get(slot));
     }
 

@@ -2,6 +2,8 @@ package com.avgusrname.createbuildingwands.item.andesiteWand;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatSpecs;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.util.WandUtils;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
@@ -45,17 +47,6 @@ public class WandConsumptionHelper {
     }
 
     /**
-     * deals with edge cases when placing down a multi state copycat block consumes a different number of items from parts that exist, like the cogwheel.
-     * @param block the block type
-     * @param activeParts the number of active parts
-     * @return the number of items that should be consumed
-     */
-    private int copycatItemsPerPlacement(Block block, long activeParts) {
-        if (block instanceof CopycatCogWheelBlock) return 1;
-        return (int) activeParts;
-    }
-
-    /**
      * gets the required materials for placement
      *
      * @param wand         wands data being accessed
@@ -65,7 +56,7 @@ public class WandConsumptionHelper {
      * @return list of items that are required for placement
      */
     List<ItemStack> getRequiredItemsForPlacement(ItemStack wand, Block copycatBlock, int count, HolderLookup.Provider registries) {
-        List<ItemStack> required = new ArrayList<ItemStack>();
+        List<ItemStack> required = new ArrayList<>();
 
         // if its a multi state copycat
         if (copycatBlock instanceof IMultiStateCopycatBlock multiState) {
@@ -73,10 +64,15 @@ public class WandConsumptionHelper {
 
             long activeParts = getActiveParts(multiState, component);
 
-            required.add(new ItemStack(copycatBlock.asItem(), count * copycatItemsPerPlacement(copycatBlock, activeParts)));
+            boolean multiply = CopycatSpecs.get(copycatBlock)
+                    .map(CopycatConfigSpec::partsMultiplyItemCost)
+                    .orElse(true);
+            int perPlacement = multiply ? (int) activeParts : 1;
+
+            required.add(new ItemStack(copycatBlock.asItem(), count * perPlacement));
 
             MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
-            Set<Item> seen = new HashSet<Item>();
+            Set<Item> seen = new HashSet<>();
             for (String key : multiState.storageProperties()) {
                 if (!isValueActive(component.blockStateProps().get(key))) {
                     continue;

@@ -11,8 +11,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
-import java.awt.*;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,7 +32,7 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
     public static final String DEFAULT_FACING = "south";
 
     protected HalfLayerConfigMenu(MenuType<?> type, int containerId, Inventory playerInventory, InteractionHand hand, int slotCount) {
-        super(type, containerId, playerInventory, hand, slotCount);
+        super(type, containerId, playerInventory, hand);
     }
 
     @Override
@@ -45,24 +43,11 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
     }
 
     @Override
-    protected int getInventoryY() { return 100; }
-
-    @Override
-    protected int getHotbarY() { return 158; }
-
-    @Override
     protected void onMaterialChanged(int slot, ItemStack stack) {
         saveSlotMaterialToWand(ORDERED_KEYS.get(slot), stack);
     }
 
     protected Set<String> extraEditableProperties() { return Set.of(); }
-
-    @Override
-    protected Set<String> getEditableProperties() {
-        Set<String> props = new HashSet<>(Set.of(NEGATIVE_LAYERS_KEY, POSITIVE_LAYERS_KEY));
-        props.addAll(extraEditableProperties());
-        return props;
-    }
 
     public static Map<String, String> commonDefaults() {
         return Map.of(NEGATIVE_LAYERS_KEY, "1", POSITIVE_LAYERS_KEY, "1");
@@ -71,7 +56,7 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
     @Override
     protected boolean isPartActive(int slot) {
         String key = ORDERED_KEYS.get(slot);
-        String value = getCurrentComponent(this.wandItem).blockStateProps().get(key);
+        String value = getCurrentComponent(getWandStack()).blockStateProps().get(key);
         CreateBuildingWands.LOGGER.info("[WandDebug] isPartActive slot={}, key={}, value={}", slot, key, value);
         if (value == null) return false;
         try {
@@ -94,10 +79,10 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
 
     @Override
     public void handleServerToggle(int slotId) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
         String partKey = ORDERED_KEYS.get(slotId);
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
 
         boolean currentlyActive = isPartActive(slotId);
         boolean nowActive = !currentlyActive;
@@ -108,7 +93,7 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
         } else {
             updated = current.withBlockStateProp(partKey, "0");
             HolderLookup.Provider registries = player.level().registryAccess();
-            MaterialItemStorage storage = updated.toStorage(wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
+            MaterialItemStorage storage = updated.toStorage(getWandStack().get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
             storage.storeMaterialItem(partKey, new MaterialItemStorage.MaterialItem(
                     AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY
             ));
@@ -116,45 +101,35 @@ public abstract class HalfLayerConfigMenu extends MultiStateConfigMenu {
             materialSlotHandler.setStackInSlot(slotId, ItemStack.EMPTY);
         }
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), updated);
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(), updated);
         this.broadcastChanges();
     }
 
     public void handleServerFacingChange(String direction) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(),
                 current.withBlockStateProp(FACING_KEY, direction));
         this.broadcastChanges();
     }
 
     public void handleServerHalfChange(String half) {
-        if (this.wandItem.isEmpty()) return;
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
-                getCurrentComponent(this.wandItem).withBlockStateProp(HALF_KEY, half));
+        if (getWandStack().isEmpty()) return;
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(),
+                getCurrentComponent(getWandStack()).withBlockStateProp(HALF_KEY, half));
         this.broadcastChanges();
     }
 
     public void handleServerAxisChange(String axis) {
-        if (this.wandItem.isEmpty()) return;
+        if (getWandStack().isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(getWandStack());
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
+        getWandStack().set(ModDataComponents.WAND_MATERIALS.get(),
                 current.withBlockStateProp(AXIS_KEY, axis));
         this.broadcastChanges();
-    }
-
-    public int getNegativeLayers() {
-        return Integer.parseInt(getCurrentComponent(this.wandItem).blockStateProps()
-                .getOrDefault(NEGATIVE_LAYERS_KEY, String.valueOf(DEFAULT_LAYERS)));
-    }
-
-    public int getPositiveLayers() {
-        return Integer.parseInt(getCurrentComponent(this.wandItem).blockStateProps()
-                .getOrDefault(POSITIVE_LAYERS_KEY, String.valueOf(DEFAULT_LAYERS)));
     }
     @Override
     public List<String> getOrderedKeys() { return ORDERED_KEYS; }

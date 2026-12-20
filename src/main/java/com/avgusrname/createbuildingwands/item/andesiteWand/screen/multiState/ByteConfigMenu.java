@@ -34,7 +34,7 @@ public class ByteConfigMenu extends MultiStateConfigMenu {
     );
 
     public ByteConfigMenu(int pContainerId, Inventory pPlayerInventory, InteractionHand pHand) {
-        super(ModMenuTypes.BYTE_CONFIG_MENU.get(), pContainerId, pPlayerInventory, pHand, 8);
+        super(ModMenuTypes.BYTE_CONFIG_MENU.get(), pContainerId, pPlayerInventory, pHand);
         loadSlotsFromWand();
     }
 
@@ -60,14 +60,8 @@ public class ByteConfigMenu extends MultiStateConfigMenu {
     }
 
     @Override
-    protected int getInventoryY() { return 132; }
-
-    @Override
-    protected int getHotbarY() { return 190; }
-
-    @Override
     protected boolean isPartActive(int slot) {
-        WandMaterialComponent component = WandUtils.getCurrentComponent(this.wandItem);
+        WandMaterialComponent component = WandUtils.getCurrentComponent(getWandStack());
         return component.isActive(ORDERED_KEYS.get(slot));
     }
 

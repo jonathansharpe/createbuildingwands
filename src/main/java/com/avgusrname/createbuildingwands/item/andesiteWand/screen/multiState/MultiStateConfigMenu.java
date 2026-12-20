@@ -1,8 +1,9 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
-import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandConfigMenu;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.CopycatSpecs;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.PartStyle;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
@@ -16,148 +17,195 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Set;
 
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
-public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
+public class MultiStateConfigMenu extends AbstractContainerMenu {
 
-    protected final ItemStack wandItem;
+    public static final int BTN_WIDTH = 80, BTN_HEIGHT = 20, SLOT_SIZE = 18;
+    public static final int H_SPACING = 12, V_SPACING = 6;
+    public static final int PANEL_INNER_X = 12, PANEL_INNER_Y = 18;
+    public static final int PART_WIDGET_WIDTH = BTN_WIDTH, SLOT_GAP = 4;
+    public static final int SLIDER_SPACE = 84;
+
+    public static int slotX(int widgetX) {
+        return widgetX + PART_WIDGET_WIDTH + SLOT_GAP;
+    }
+    public static int slotY(int widgetY ) {
+        return widgetY + (BTN_HEIGHT - SLOT_SIZE) / 2 + 1;
+    }
+
+    protected final CopycatConfigSpec spec;
     protected final InteractionHand wandHand;
     protected final Player player;
     protected final MultiStateMaterialSlotHandler materialSlotHandler;
     public final int slotCount;
+    protected boolean isLoading = false;
 
-    public static final int BTN_WIDTH = 80;
-    public static final int BTN_HEIGHT = 20;
-    public static final int SLOT_SIZE = 18;
-    public static final int H_SPACING = 12;
-    public static final int V_SPACING = 6;
-    public static final int PANEL_INNER_X = 12;
-    public static final int PANEL_INNER_Y = 18;
-
-    public static final int PART_WIDGET_WIDTH = BTN_WIDTH;
-    public static final int SLOT_GAP = 4;
-
-    public static int slotX(int widgetX) { return widgetX + PART_WIDGET_WIDTH + SLOT_GAP; }
-    public static int slotY(int widgetY) { return widgetY + (BTN_HEIGHT - SLOT_SIZE) / 2 + 1; }
-
-    protected MultiStateConfigMenu(MenuType<?> type, int containerId, Inventory playerInventory, InteractionHand hand, int slotCount) {
-        super(type, containerId);
+    public MultiStateConfigMenu(MenuType<?> type, int id, Inventory inv, InteractionHand hand) {
+        super(type, id);
+        this.player = inv.player;
         this.wandHand = hand;
-        this.wandItem = playerInventory.player.getItemInHand(hand);
-        this.player = playerInventory.player;
-        this.slotCount = slotCount;
+        Block copycat = player.getItemInHand(hand).get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+        this.spec = CopycatSpecs.get(copycat).orElseThrow(
+                () -> new IllegalStateException("No config spec for " + copycat));
+        this.slotCount = spec.partKeys().size();
 
         this.materialSlotHandler = new MultiStateMaterialSlotHandler(
-                slotCount, this, wandItem, this::onMaterialChanged, this::isPartActive
-        );
+                slotCount, this, this::onMaterialChanged, this::isPartActive);
 
         for (int i = 0; i < slotCount; i++) {
             int[] c = getComponentCoordinates(i);
-            this.addSlot(new SlotItemHandler(materialSlotHandler, i, slotX(c[0]), slotY(c[1])));
+            addSlot(new SlotItemHandler(materialSlotHandler, i, slotX(c[0]), slotY(c[1])));
         }
+        for (int row = 0; row < 3; row++)
+            for (int col = 0; col < 9; col++)
+                addSlot(new Slot(inv, col + row * 9 + 9, 8 + col * 18, getInventoryY() + row * 18));
+        for (int col = 0; col < 9; col++)
+            addSlot(new Slot(inv, col, 8 + col * 18, getHotbarY()));
 
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, col * 18, getInventoryY() + row * 18));
-            }
-        }
-        for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, getHotbarY()));
-        }
+        loadSlotsFromWand();
     }
 
-    public InteractionHand getWandHand() {
-        return wandHand;
+    public CopycatConfigSpec spec() { return spec; }
+    public InteractionHand getWandHand() { return wandHand; }
+    public ItemStack getWandStack() { return player.getItemInHand(wandHand);}
+    public ItemStack getWandItem() { return getWandStack(); }
+    public Block getCopycatBlock() { return getWandStack().get(ModDataComponents.WAND_BLOCK_COPYCAT.get()); }
+    public List<String> getOrderedKeys() { return spec.partKeys(); }
+
+    private int rowCount() { return (int) Math.ceil(slotCount / (double) spec.columns()); }
+    private int choiceRows() {
+        return (int) spec.editableProps().stream().filter(p -> !spec.partKeys().contains(p)).count();
     }
 
-    public ItemStack getWandItem() {
-        return wandItem;
+    protected int[] getComponentCoordinates(int i) {
+        int rows = rowCount();
+        int row = i % rows, col = i / rows;
+        int colWidth = PART_WIDGET_WIDTH + SLOT_GAP + SLOT_SIZE + H_SPACING
+                + (spec.partStyle() == PartStyle.COUNT ? SLIDER_SPACE : 0);
+        return new int[]{PANEL_INNER_X + col * colWidth, PANEL_INNER_Y + row * (BTN_HEIGHT + V_SPACING)};
+    }
+
+    protected int getInventoryY() {
+        return PANEL_INNER_Y + rowCount() * (BTN_HEIGHT + V_SPACING) + choiceRows() * 26 + 12;
+    }
+
+    public int getHotbarY() { return getInventoryY() + 58; }
+
+    public boolean isPartActiveFromComponent(WandMaterialComponent c, int slot) {
+        String v = c.blockStateProps().get(spec.partKeys().get(slot));
+        return switch (spec.partStyle()) {
+            case FIXED -> true;
+            case TOGGLE -> "true".equals(v);
+            case COUNT -> parseIntOr(v, 0) > 0;
+        };
+    }
+
+    protected boolean isPartActive(int slot) {
+        return isPartActiveFromComponent(getCurrentComponent(getWandStack()), slot);
+    }
+
+    protected void onMaterialChanged(int slot, ItemStack stack) {
+        if (isLoading) return;
+        saveSlotMaterialToWand(getOrderedKeys().get(slot), stack);;
+    }
+
+    protected static int parseIntOr(String s, int fallback) {
+        try { return s == null ? fallback : Integer.parseInt(s); }
+        catch (NumberFormatException e) { return fallback; }
     }
 
     protected void loadSlotsFromWand() {
-        MaterialItemStorage storage = getCurrentComponent(this.wandItem).toStorage(wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT), player.level().registryAccess());
-
-        for (int i = 0; i < getOrderedKeys().size(); i++) {
-            MaterialItemStorage.MaterialItem item = storage.getMaterialItem(getOrderedKeys().get(i));
-            if (item == null || item.consumedItem().isEmpty()) continue;
-            materialSlotHandler.setStackInSlot(i, item.consumedItem().copy());
+        isLoading = true;
+        try {
+            MaterialItemStorage storage = getCurrentComponent(getWandStack())
+                    .toStorage(getCopycatBlock(), player.level().registryAccess());
+            for (int i = 0; i < slotCount; i++) {
+                MaterialItemStorage.MaterialItem item = storage.getMaterialItem(getOrderedKeys().get(i));
+                if (item == null || item.consumedItem().isEmpty()) continue;
+                materialSlotHandler.setStackInSlot(i, item.consumedItem().copy());
+            }
+        }
+        finally {
+            isLoading = false;
         }
     }
 
-    protected void saveSlotMaterialToWand(String propertyKey, ItemStack newConsumedItem) {
-        if (this.wandItem.isEmpty()) return;
+    protected void saveSlotMaterialToWand(String key, ItemStack consumed) {
+        ItemStack wand = getWandStack();
+        if (wand.isEmpty()) return;
 
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        WandMaterialComponent current = getCurrentComponent(wand);
         HolderLookup.Provider registries = player.level().registryAccess();
-        MaterialItemStorage storage = current.toStorage(wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
+        MaterialItemStorage storage = current.toStorage(getCopycatBlock(), registries);
 
         BlockState newMaterial = AllBlocks.COPYCAT_BASE.getDefaultState();
-        if (!newConsumedItem.isEmpty() && newConsumedItem.getItem() instanceof BlockItem blockItem) {
-            newMaterial = blockItem.getBlock().defaultBlockState();
+        if (!consumed.isEmpty() && consumed.getItem() instanceof BlockItem bi) {
+            newMaterial = bi.getBlock().defaultBlockState();
         }
 
-        storage.storeMaterialItem(propertyKey, new MaterialItemStorage.MaterialItem(
-                newMaterial, newConsumedItem.isEmpty() ? ItemStack.EMPTY : newConsumedItem.copyWithCount(1)));
+        storage.storeMaterialItem(key, new MaterialItemStorage.MaterialItem(
+                newMaterial, consumed.isEmpty() ? ItemStack.EMPTY : consumed.copyWithCount(1)));
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
+        wand.set(ModDataComponents.WAND_MATERIALS.get(),
                 WandMaterialComponent.fromStorage(storage, current.blockStateProps(), registries));
 
         this.broadcastChanges();
     }
 
-    protected Set<String> getEditableProperties() {
-        return Set.of();
+    protected WandMaterialComponent withDerived(WandMaterialComponent c) {
+        return new WandMaterialComponent(c.materialData(), spec.derive().apply(c.blockStateProps()));
     }
 
-    // TODO fix the sliders not changing the value
     public void handleServerPropertyChange(String propKey, String value) {
-        if (wandItem.isEmpty()) return;
-        if (!getEditableProperties().contains(propKey)) return;
-        // if statement to check if the property is a positive layers or negative layers
-        if (propKey.endsWith("_layers")) {
-            try {
-                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] propKey: {}", propKey);
-                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] value: {}", value);
-                int v = Integer.parseInt(value);
-                CreateBuildingWands.LOGGER.info("[handleServerPropertyChange] v: {}", v);
-                if (v < HalfLayerConfigMenu.MIN_LAYERS || v > HalfLayerConfigMenu.MAX_LAYERS) return;
-            }
-            catch (NumberFormatException e) { return; }
+        ItemStack wand = getWandStack();
+        if (wand.isEmpty() || !spec.editableProps().contains(propKey)) return;
+
+        if (spec.partStyle() == PartStyle.COUNT && spec.partKeys().contains(propKey)) {
+            int v = parseIntOr(value, -1);
+            if (v < spec.minCount() || v > spec.maxCount()) return;
         }
 
-        wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
-                getCurrentComponent(wandItem).withBlockStateProp(propKey, value));
+        WandMaterialComponent updated = getCurrentComponent(getWandStack()).withBlockStateProp(propKey, value);
+        wand.set(ModDataComponents.WAND_MATERIALS.get(), withDerived(updated));
         broadcastChanges();
     }
 
     public void handleServerToggle(int slotId) {
-        if (this.wandItem.isEmpty()) return;
+        ItemStack wand = getWandStack();
+        if (wand.isEmpty() || spec.partStyle() == PartStyle.FIXED) return;
+        if (slotId < 0 || slotId >= slotCount) return;
 
-        String propertyKey = getOrderedKeys().get(slotId);
-        WandMaterialComponent current = getCurrentComponent(this.wandItem);
+        String key = spec.partKeys().get(slotId);
+        WandMaterialComponent current = getCurrentComponent(wand);
+        boolean nowActive = !isPartActiveFromComponent(current, slotId);
 
-        boolean nowActive = !current.isActive(propertyKey);
-        WandMaterialComponent updated = current.withPartActive(propertyKey, nowActive);
+        String value = switch (spec.partStyle()) {
+            case TOGGLE -> String.valueOf(nowActive);
+            case COUNT -> nowActive ? String.valueOf(spec.minCount()) : "0";
+            default -> throw new IllegalStateException();
+        };
+
+        WandMaterialComponent updated = current.withBlockStateProp(key, value);
 
         if (!nowActive) {
             HolderLookup.Provider registries = player.level().registryAccess();
-            MaterialItemStorage storage = updated.toStorage(wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT), registries);
-            storage.storeMaterialItem(propertyKey, new MaterialItemStorage.MaterialItem(
-                    AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY
-            ));
+            MaterialItemStorage storage = updated.toStorage(getCopycatBlock(), registries);
+            storage.storeMaterialItem(key, new MaterialItemStorage.MaterialItem(
+                    AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY));
             updated = WandMaterialComponent.fromStorage(storage, updated.blockStateProps(), registries);
             materialSlotHandler.setStackInSlot(slotId, ItemStack.EMPTY);
         }
 
-        this.wandItem.set(ModDataComponents.WAND_MATERIALS.get(), updated);
-        this.broadcastChanges();
+        wand.set(ModDataComponents.WAND_MATERIALS.get(), withDerived(updated));
+        broadcastChanges();
     }
 
     @Override
@@ -212,27 +260,9 @@ public abstract class MultiStateConfigMenu extends AbstractContainerMenu {
         super.clicked(slotId, button, clickType, player);
     }
 
-    protected boolean isPartActiveForDisplay(int slot) {
-        return isPartActive(slot);
-    }
-
-    public boolean isPartActiveFromComponent(WandMaterialComponent component, int slot) {
-        return component.isActive(getOrderedKeys().get(slot));
-    }
 
     @Override
     public boolean stillValid(@NotNull Player player) {
         return true;
     }
-
-    protected abstract int[] getComponentCoordinates(int index);
-    protected abstract int getInventoryY();
-    protected abstract int getHotbarY();
-    protected abstract void onMaterialChanged(int slot, ItemStack stack);
-    protected abstract boolean isPartActive(int slot);
-    public abstract List<String> getOrderedKeys();
-
-    public void handleServerAxisChange(String axis) {}
-    public void handleServerHalfChange(String half) {}
-    public void handleServerFacingChange(String facing) {}
 }

@@ -34,7 +34,7 @@ public class AndesiteWandItem extends Item {
 
     private final WandConsumptionHelper wandConsumptionHelper = new WandConsumptionHelper();
     private final CopycatMaterialHelper copycatMaterialHelper = new CopycatMaterialHelper();
-    private final WandPlacementHelper blockPlacementHelper = new WandPlacementHelper(this, this.copycatMaterialHelper, this.wandConsumptionHelper);
+    private final WandPlacementHelper blockPlacementHelper = new WandPlacementHelper(this.copycatMaterialHelper, this.wandConsumptionHelper);
 
     public AndesiteWandItem(Properties properties) {
         super(properties);

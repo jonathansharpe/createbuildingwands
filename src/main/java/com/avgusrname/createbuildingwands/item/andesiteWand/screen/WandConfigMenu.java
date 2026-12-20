@@ -9,6 +9,7 @@ import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStack
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlock;
 import com.simibubi.create.content.decoration.copycat.CopycatBlock;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +26,8 @@ import com.avgusrname.createbuildingwands.util.WandUtils;
 
 import net.minecraft.network.FriendlyByteBuf;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.HashMap;
 
 public class WandConfigMenu extends AbstractContainerMenu{
 
@@ -107,18 +110,13 @@ public class WandConfigMenu extends AbstractContainerMenu{
                 wandItem.set(ModDataComponents.WAND_MATERIALS.get(), WandMaterialComponent.createEmptyDefault());
             } else {
                 wandItem.set(ModDataComponents.WAND_BLOCK_COPYCAT.get(), newBlock);
-                wandItem.set(ModDataComponents.WAND_MATERIALS.get(), getDefaultComponentForBlock(newBlock));
+                wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
+                        CopycatSpecs.get(newBlock)
+                                .map(s -> new WandMaterialComponent(new CompoundTag(), new HashMap<>(s.defaults())))
+                                .orElse(WandMaterialComponent.createEmptyDefault()));
             }
         }
         broadcastChanges();
-    }
-
-    private WandMaterialComponent getDefaultComponentForBlock(Block block) {
-        if (block instanceof CopycatHalfLayerBlock) return StandardHalfLayerConfigMenu.createEmptyDefault();
-        if (block instanceof CopycatSlabBlock) return SlabConfigMenu.createEmptyDefault();
-        if (block instanceof CopycatStackedHalfLayerBlock) return StackedHalfLayerConfigMenu.createEmptyDefault();
-        if (block instanceof CopycatCogWheelBlock) return CogConfigMenu.createEmptyDefault();
-        return WandMaterialComponent.createEmptyDefault();
     }
 
     private void handleWandSlotClick(int slotId, int button, ClickType clickType, Player player) {

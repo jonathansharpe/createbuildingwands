@@ -1,5 +1,6 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand;
 
+import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
@@ -27,12 +28,10 @@ import net.minecraft.world.level.block.state.properties.Property;
 import java.util.List;
 
 public class WandPlacementHelper {
-    private final AndesiteWandItem andesiteWandItem;
     private final CopycatMaterialHelper copycatMaterialHelper;
     private final WandConsumptionHelper wandConsumptionHelper;
 
-    public WandPlacementHelper(AndesiteWandItem andesiteWandItem, CopycatMaterialHelper copycatMaterialHelper, WandConsumptionHelper wandConsumptionHelper) {
-        this.andesiteWandItem = andesiteWandItem;
+    public WandPlacementHelper(CopycatMaterialHelper copycatMaterialHelper, WandConsumptionHelper wandConsumptionHelper) {
         this.copycatMaterialHelper = copycatMaterialHelper;
         this.wandConsumptionHelper = wandConsumptionHelper;
     }

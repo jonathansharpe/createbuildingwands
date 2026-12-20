@@ -1,13 +1,13 @@
 package com.avgusrname.createbuildingwands.item.andesiteWand.screen.multiState;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
-import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
-import net.minecraft.client.gui.components.Button;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ChoiceControl;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.ConfigControl;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
 
 public class StandardHalfLayerConfigScreen extends HalfLayerConfigScreen {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "textures/gui/half_layer_config.png");
@@ -19,6 +19,13 @@ public class StandardHalfLayerConfigScreen extends HalfLayerConfigScreen {
     @Override
     protected void init() {
         super.init();
+    }
+
+    @Override
+    protected List<ConfigControl> buildPropertyControls() {
+        return List.of(
+                new ChoiceControl("axis", List.of("x", "z"), "x"),
+                new ChoiceControl("half", List.of("top", "bottom"), "bottom"));
     }
 
     @Override

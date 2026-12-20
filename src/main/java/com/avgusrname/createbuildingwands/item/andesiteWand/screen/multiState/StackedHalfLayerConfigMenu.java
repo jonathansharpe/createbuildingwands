@@ -10,16 +10,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class StackedHalfLayerConfigMenu extends HalfLayerConfigMenu {
-    public static final String NEGATIVE_LAYERS_KEY = ORDERED_KEYS.getFirst();
-    public static final String POSITIVE_LAYERS_KEY = ORDERED_KEYS.get(1);
-    public static final int DEFAULT_LAYERS = 1;
-    public static final int MIN_LAYERS = 1;
-    public static final int MAX_LAYERS = 8;
 
     public StackedHalfLayerConfigMenu(int containerId, Inventory playerInventory, InteractionHand hand) {
         super(ModMenuTypes.STACKED_HALF_LAYER_CONFIG_MENU.get(), containerId, playerInventory, hand, 2);
