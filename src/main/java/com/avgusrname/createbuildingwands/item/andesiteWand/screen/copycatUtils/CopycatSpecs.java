@@ -7,10 +7,12 @@ import com.copycatsplus.copycats.content.copycat.byte_panel.CopycatBytePanelBloc
 import com.copycatsplus.copycats.content.copycat.bytes.CopycatByteBlock;
 import com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock;
 import com.copycatsplus.copycats.content.copycat.corner_slice.CopycatCornerSliceBlock;
+import com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock;
 import com.copycatsplus.copycats.content.copycat.half_layer.CopycatHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.layer.CopycatLayerBlock;
 import com.copycatsplus.copycats.content.copycat.slab.CopycatSlabBlock;
 import com.copycatsplus.copycats.content.copycat.slice.CopycatSliceBlock;
+import com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock;
 import com.copycatsplus.copycats.content.copycat.slope_layer.CopycatSlopeLayerBlock;
 import com.copycatsplus.copycats.content.copycat.stacked_half_layer.CopycatStackedHalfLayerBlock;
 import com.copycatsplus.copycats.content.copycat.vertical_half_layer.CopycatVerticalHalfLayerBlock;
@@ -134,6 +136,16 @@ public final class CopycatSpecs {
                         .parts(PartStyle.SLIDER, "layers")
                         .defaults(Map.of("facing", "up", "layers", "1", "half", "bottom"))
                         .editable("layers", "facing", "half"));
+        register(byClass(CopycatDoorBlock.class),
+                CopycatConfigSpec.of("Door", GenericConfigMenu::new)
+                        .parts(PartStyle.FIXED, "lower", "upper")
+                        .defaults(Map.of("facing", "north", "hinge", "left"))
+                        .editable("facing", "hinge"));
+        register(byClass(CopycatSlidingDoorBlock.class),
+                CopycatConfigSpec.of("Sliding Door", GenericConfigMenu::new)
+                        .parts(PartStyle.FIXED, "lower", "upper")
+                        .defaults(Map.of("facing", "north", "hinge", "left"))
+                        .editable("facing", "hinge"));
     }
 
     private CopycatSpecs() {}

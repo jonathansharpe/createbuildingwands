@@ -43,8 +43,8 @@ public record WandMaterialComponent(CompoundTag materialData, Map<String, String
                 : Set.of(SINGLE_PART_KEY);
     }
 
-    public MaterialItemStorage toStorage(Block copycatBlock, HolderLookup.Provider registries) {
-        MaterialItemStorage storage = MaterialItemStorage.create(partKeysFor(copycatBlock));
+    public MaterialItemStorage toStorage(Set<String> keys, HolderLookup.Provider registries) {
+        MaterialItemStorage storage = MaterialItemStorage.create(keys);
         storage.deserialize(materialData, registries);
         return storage;
     }

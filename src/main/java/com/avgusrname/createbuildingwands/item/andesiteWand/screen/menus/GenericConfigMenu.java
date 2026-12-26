@@ -95,7 +95,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
         CopycatConfigSpec s = spec();
         String value = c.blockStateProps().get(s.partKeys().get(slot));
         return switch (s.partStyle()) {
-            case FIXED, SLIDER -> true;
+            case FIXED, SLIDER, NONE -> true;
             case TOGGLE -> "true".equals(value);
             case COUNT -> parseIntOr(value, 0) > 0;
         };
@@ -133,7 +133,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
 
         if (!nowActive) {
             HolderLookup.Provider registries = player.level().registryAccess();
-            MaterialItemStorage storage = updated.toStorage(getCopycatBlock(), registries);
+            MaterialItemStorage storage = updated.toStorage(WandUtils.storageKeys(this.getWandStack()), registries);
             storage.storeMaterialItem(key, new MaterialItemStorage.MaterialItem(
                     AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY));
             updated = WandMaterialComponent.fromStorage(storage, updated.blockStateProps(), registries);

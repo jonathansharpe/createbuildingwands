@@ -12,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -91,7 +92,7 @@ public class WandConsumptionHelper {
 
         required.add(new ItemStack(WandUtils.getCopycatItem(wand), count * perPlacement));
 
-        MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
+        MaterialItemStorage storage = component.toStorage(WandUtils.storageKeys(wand), registries);
         Set<Item> seen = new HashSet<>();
         for (String key : multiState.storageProperties()) {
             if (!isValueActive(component.blockStateProps().get(key))) {
@@ -199,35 +200,61 @@ public class WandConsumptionHelper {
      * @return false if items can be consumed, true if they cant
      */
     boolean consumeItems(Inventory inventory, List<ItemStack> required) {
-        Map<ItemStack, List<int[]>> consumptionPlan = new LinkedHashMap<ItemStack, List<int[]>>();
+        List<ItemStack> needs = mergeRequirements(required);
+        List<int[]> plan = new ArrayList<>();
 
-        for (ItemStack requirement : required) {
-            CreateBuildingWands.LOGGER.info("[WandDebug] tryConsumeItems processing: {} x{}", requirement.getItem(), requirement.getCount());
-            if (requirement.isEmpty()) continue;
-
-            List<int[]> slots = new ArrayList<int[]>();
-            int found = 0;
-
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
+        for (ItemStack need : needs) {
+            int remaining = need.getCount();
+            for (int i = 0; i < inventory.getContainerSize() && remaining > 0; i++) {
                 ItemStack slot = inventory.getItem(i);
-                if (!slot.isEmpty() && ItemStack.isSameItem(slot, requirement)) {
-                    int toTake = Math.min(requirement.getCount() - found, slot.getCount());
-                    slots.add(new int[]{i, toTake});
-                    found += toTake;
-                    if (found >= requirement.getCount()) break;
+                if (slot.isEmpty() || !ItemStack.isSameItem(slot, need)) continue;
+                int take = Math.min(remaining, slot.getCount());
+                plan.add(new int[]{i, take});
+                remaining -= take;
+            }
+            if (remaining > 0) return false;
+        }
+
+        for (int[] step : plan) {
+            inventory.getItem(step[0]).shrink(step[1]);
+        }
+        return true;
+    }
+
+    public boolean canAfford(ServerPlayer player, ItemStack wand, Block block, int count) {
+        if (player.isCreative()) return true;
+        Inventory inv = player.getInventory();
+        for (ItemStack need : mergeRequirements(getRequiredItemsForPlacement(wand, block, count, player.level().registryAccess()))) {
+            int have = 0;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack s = inv.getItem(i);
+                if (ItemStack.isSameItem(s, need)) have += s.getCount();
+            }
+            if (have < need.getCount()) return false;
+        }
+        return true;
+    }
+
+    public void consume(ServerPlayer player, ItemStack wand, Block block, int count) {
+        if (player.isCreative()) return;
+
+        consumeItems(player.getInventory(),
+                getRequiredItemsForPlacement(wand, block, count, player.level().registryAccess()));
+    }
+
+    private static List<ItemStack> mergeRequirements(List<ItemStack> required) {
+        List<ItemStack> merged = new ArrayList<>();
+        outer:
+        for (ItemStack req : required) {
+            if (req.isEmpty()) continue;
+            for (ItemStack m : merged) {
+                if (ItemStack.isSameItem(m, req)) {
+                    m.grow(req.getCount());
+                    continue outer;
                 }
             }
-
-            if (found < requirement.getCount()) return false;
-            consumptionPlan.put(requirement, slots);
+            merged.add(req.copy());
         }
-
-        for (List<int[]> slots : consumptionPlan.values()) {
-            for (int[] slot : slots) {
-                inventory.getItem(slot[0]).shrink(slot[1]);
-            }
-        }
-
-        return true;
+        return merged;
     }
 }

@@ -6,6 +6,7 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.MultiStateMaterialSlotHandler;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
+import com.avgusrname.createbuildingwands.util.WandUtils;
 import com.copycatsplus.copycats.Copycats;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
@@ -109,7 +110,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
     public boolean isPartActiveFromComponent(WandMaterialComponent c, int slot) {
         String v = c.blockStateProps().get(spec.partKeys().get(slot));
         return switch (spec.partStyle()) {
-            case FIXED, SLIDER -> true;
+            case FIXED, SLIDER, NONE -> true;
             case TOGGLE -> "true".equals(v);
             case COUNT -> parseIntOr(v, 0) > 0;
         };
@@ -133,7 +134,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
         isLoading = true;
         try {
             MaterialItemStorage storage = getCurrentComponent(getWandStack())
-                    .toStorage(getCopycatBlock(), player.level().registryAccess());
+                    .toStorage(WandUtils.storageKeys(this.getWandStack()), player.level().registryAccess());
             for (int i = 0; i < slotCount; i++) {
                 MaterialItemStorage.MaterialItem item = storage.getMaterialItem(getOrderedKeys().get(i));
                 if (item == null || item.consumedItem().isEmpty()) continue;
@@ -151,7 +152,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
 
         WandMaterialComponent current = getCurrentComponent(wand);
         HolderLookup.Provider registries = player.level().registryAccess();
-        MaterialItemStorage storage = current.toStorage(getCopycatBlock(), registries);
+        MaterialItemStorage storage = current.toStorage(WandUtils.storageKeys(wand), registries);
 
         BlockState newMaterial = AllBlocks.COPYCAT_BASE.getDefaultState();
         if (!consumed.isEmpty() && consumed.getItem() instanceof BlockItem bi) {
@@ -204,7 +205,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
 
         if (!nowActive) {
             HolderLookup.Provider registries = player.level().registryAccess();
-            MaterialItemStorage storage = updated.toStorage(getCopycatBlock(), registries);
+            MaterialItemStorage storage = updated.toStorage(WandUtils.storageKeys(wand), registries);
             storage.storeMaterialItem(key, new MaterialItemStorage.MaterialItem(
                     AllBlocks.COPYCAT_BASE.getDefaultState(), ItemStack.EMPTY));
             updated = WandMaterialComponent.fromStorage(storage, updated.blockStateProps(), registries);

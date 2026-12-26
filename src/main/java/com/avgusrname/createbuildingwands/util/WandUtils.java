@@ -2,6 +2,8 @@ package com.avgusrname.createbuildingwands.util;
 
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
+import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
+import java.util.Set;
 import java.util.function.Consumer;
 
 public class WandUtils {
@@ -38,6 +41,16 @@ public class WandUtils {
     }
     public static Block getCopycatBlock(ItemStack wandStack) {
         return wandStack.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+    }
+
+    public static Set<String> storageKeys(ItemStack wand) {
+        Block block = wand.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+        if (block instanceof IMultiStateCopycatBlock ms) return ms.storageProperties();
+
+        return CopycatSpecs.forWand(wand)
+                .filter(s -> s.partStyle().hasMaterialSlot())
+                .map(s -> Set.copyOf(s.partKeys()))
+                .orElse(Set.of(WandMaterialComponent.SINGLE_PART_KEY));
     }
 
     @Nullable

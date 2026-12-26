@@ -4,6 +4,7 @@ import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.networking.packet.ForceRedrawPacket;
 import com.copycatsplus.copycats.foundation.copycat.ICopycatBlockEntity;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlockEntity;
+import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.content.decoration.copycat.CopycatBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import javax.annotation.Nullable;
 
 public class CopycatMaterialHelper {
     public CopycatMaterialHelper() {
@@ -133,5 +136,10 @@ public class CopycatMaterialHelper {
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.getChunkSource().blockChanged(pos);
         }
+    }
+
+    public void applyStoredMaterial(Level level, BlockPos pos, @Nullable MaterialItemStorage.MaterialItem item) {
+        if (item == null || !item.hasCustomMaterial()) return;
+        applyCopycatMaterial(level, pos, item.material(), item.consumedItem());
     }
 }
