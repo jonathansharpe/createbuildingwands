@@ -10,6 +10,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+
+import java.awt.*;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -18,7 +20,11 @@ import java.util.function.Consumer;
  * i'm pretty sure i referred to the official create mod code to make this but i dont remember
  */
 public class WandModeScrollWidget extends AbstractWidget {
-    private static final ResourceLocation WIDGETS_LOCATION = ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "textures/gui/widgets.png");
+    //private static final ResourceLocation WIDGETS_LOCATION = ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "textures/gui/widgets.png");
+
+    private static final int PANEL_COLOR = 0xFFC6C6C6;
+    private static final int BORDER_LIGHT = 0xFFFFFFFF;
+    private static final int BORDER_DARK = 0xFF555555;
 
     private final List<Component> modes;
     private int currentModeIndex;
@@ -57,15 +63,16 @@ public class WandModeScrollWidget extends AbstractWidget {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        graphics.blit(WIDGETS_LOCATION, this.getX(), this.getY(), this.getWidth(), this.getHeight(), 0, 46 + (this.isHovered() ? 20 : 0), 200, 20, 256, 256);
+    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        int x = this.getX(), y = this.getY(), r = x + WIDGET_WIDTH, b = y + WIDGET_HEIGHT;
+        g.fill(x, y, r, b, BORDER_DARK);
+        g.fill(x, y, r - 1, b - 1, BORDER_LIGHT);
+        g.fill(x + 1, y + 1, r - 1, b - 1, PANEL_COLOR);
 
         Component modeText = this.modes.get(this.currentModeIndex);
         int color = this.active ? 0xFFFFFFFF : 0xFFA0A0A0; // white or gray
 
-        graphics.drawCenteredString(
+        g.drawCenteredString(
             Minecraft.getInstance().font,
             modeText,
             this.getX() + this.getWidth() / 2,

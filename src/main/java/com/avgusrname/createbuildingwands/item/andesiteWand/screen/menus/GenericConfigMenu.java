@@ -22,7 +22,7 @@ import java.util.List;
 import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
 
 public class GenericConfigMenu extends MultiStateConfigMenu {
-    private static final int CHOICE_ROW_HEIGHT = 26;
+    public static final int CHOICE_ROW_HEIGHT = 26;
 
     public GenericConfigMenu(int id, Inventory inv, InteractionHand hand) {
         super(ModMenuTypes.GENERIC_CONFIG_MENU.get(), id, inv, hand);
@@ -34,7 +34,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
 
     private static CopycatConfigSpec specFor(Inventory inv, InteractionHand hand) {
         Block block = inv.player.getItemInHand(hand).get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
-        return CopycatSpecs.get(block).orElseThrow(
+        return CopycatSpecs.forWand(inv.player.getItemInHand(hand)).orElseThrow(
                 () -> new IllegalStateException("No config spec for wand block " + block));
     }
     private static int slotCountFor(Inventory inv, InteractionHand hand) {

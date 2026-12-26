@@ -8,6 +8,7 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.Confi
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ConfigControlRegistry;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.SliderControl;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
+import com.avgusrname.createbuildingwands.networking.packet.WandPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMenu> {
 
@@ -46,11 +48,32 @@ public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMe
     @Override
     protected void init() {
         super.init();
+        this.inventoryLabelX = 8;
+        this.inventoryLabelY = menu.getInventoryY() - 11;
         this.renderables.clear();
 
         buildPartRows();
         buildControls();
+        buildBackButton();
         refresh();
+    }
+
+    private void buildBackButton() {
+        final int margin = 6;
+        final int width = 40;
+        final int height = 14;
+
+        int x = this.leftPos + this.imageWidth - margin - width;
+        int y = this.topPos + 4;
+
+        addRenderableWidget(Button.builder(Component.literal("Back"), b ->
+                PacketDistributor.sendToServer(new WandPacket(
+                        WandPacket.WandCommand.OPEN_WAND_CONFIG_MENU,
+                        0,
+                        Optional.empty(),
+                        this.menu.getWandHand())))
+                .bounds(x, y, width, height)
+                .build());
     }
 
     private void buildPartRows() {

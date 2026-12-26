@@ -9,6 +9,7 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandPlacement
 import com.avgusrname.createbuildingwands.networking.packet.WandPreviewPacket;
 import com.avgusrname.createbuildingwands.util.WandConsumptionHelper;
 import com.avgusrname.createbuildingwands.util.WandPlacementHelper;
+import com.avgusrname.createbuildingwands.util.WandUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,6 +22,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -145,7 +147,9 @@ public class AndesiteWandItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        Block copycatBlock = heldWand.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+        Item copycatItem = WandUtils.getCopycatItem(heldWand);
+        Block copycatBlock = copycatItem instanceof BlockItem bi ? bi.getBlock() : null;
+
         Block regularBlock = heldWand.get(ModDataComponents.WAND_BLOCK_REGULAR.get());
         boolean isCopycat = copycatBlock != null && !copycatBlock.defaultBlockState().isAir();
         Block blockToPlace = isCopycat ? copycatBlock : regularBlock;
@@ -222,7 +226,7 @@ public class AndesiteWandItem extends Item {
      * @param pHand the hand of the wand
      * @return the menu or something
      */
-    private MenuProvider getMenuProvider(InteractionHand pHand) {
+    public MenuProvider getMenuProvider(InteractionHand pHand) {
         return new MenuProvider() {
             @Override
             public @NotNull Component getDisplayName() {

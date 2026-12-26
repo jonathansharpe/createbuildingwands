@@ -6,6 +6,7 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.MultiStateMaterialSlotHandler;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
+import com.copycatsplus.copycats.Copycats;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +26,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import static com.avgusrname.createbuildingwands.util.WandUtils.getCurrentComponent;
+import static com.avgusrname.createbuildingwands.item.andesiteWand.screen.menus.GenericConfigMenu.CHOICE_ROW_HEIGHT;
+import static com.avgusrname.createbuildingwands.util.WandUtils.*;
 
 public class MultiStateConfigMenu extends AbstractContainerMenu {
 
@@ -53,9 +55,9 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
         super(type, id);
         this.player = inv.player;
         this.wandHand = hand;
-        Block copycat = player.getItemInHand(hand).get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
-        this.spec = CopycatSpecs.get(copycat).orElseThrow(
-                () -> new IllegalStateException("No config spec for " + copycat));
+        this.spec = CopycatSpecs.forWand(player.getItemInHand(hand)).orElseThrow(
+                () -> new IllegalStateException("No config spec for wand copycat")
+        );
         this.slotCount = spec.partStyle().hasMaterialSlot() ? spec.partKeys().size() : 0;
 
         this.materialSlotHandler = new MultiStateMaterialSlotHandler(
@@ -97,7 +99,9 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
     }
 
     protected int getInventoryY() {
-        return PANEL_INNER_Y + rowCount() * (BTN_HEIGHT + V_SPACING) + choiceRows() * 26 + 12;
+        int partsBottom = PANEL_INNER_Y + rowCount() * (BTN_HEIGHT + V_SPACING);
+        int choicesBottom = partsBottom + choiceRows() * CHOICE_ROW_HEIGHT;
+        return choicesBottom + SECTION_GAP + INVENTORY_LABEL_HEIGHT;
     }
 
     public int getHotbarY() { return getInventoryY() + 58; }

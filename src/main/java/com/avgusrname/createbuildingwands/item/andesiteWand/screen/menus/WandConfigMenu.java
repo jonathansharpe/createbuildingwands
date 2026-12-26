@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.Block;
@@ -24,9 +25,13 @@ import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.util.WandUtils;
 
 import net.minecraft.network.FriendlyByteBuf;
+import org.jetbrains.annotations.Blocking;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+
+import static com.avgusrname.createbuildingwands.util.WandUtils.INVENTORY_LABEL_HEIGHT;
+import static com.avgusrname.createbuildingwands.util.WandUtils.SECTION_GAP;
 
 public class WandConfigMenu extends AbstractContainerMenu{
 
@@ -35,19 +40,34 @@ public class WandConfigMenu extends AbstractContainerMenu{
 
     private final int initialModeIndex;
 
-    public static final int REGULAR_WAND_SLOT_X = 134;
-    public static final int REGULAR_WAND_SLOT_Y = 16;
-    public static final int COPYCAT_WAND_SLOT_X = 153;
-    public static final int COPYCAT_WAND_SLOT_Y = 16;
-    public static final int INVENTORY_START_X = 8;
-    public static final int INVENTORY_START_Y = 60;
-    public static final int HOTBAR_START_Y = 118;
+    public static final int PANEL_WIDTH = 176;
+    public static final int PANEL_PADDING = 8;
+    public static final int SECTION_GAP = 4;
 
-    public WandConfigMenu(int pContainerId, Inventory pPlayerInventory, InteractionHand pHand) {
+    public static final int SLOT_ITEM_SIZE = 16;
+    public static final int SLOT_FRAME_INSET = 1;
+
+    public static final int TITLE_X = PANEL_PADDING;
+    public static final int TITLE_Y = 6;
+    public static final int TITLE_HEIGHT = 1;
+
+    public static final int SLOTS_ROW_Y = TITLE_Y + TITLE_HEIGHT + SECTION_GAP + SLOT_FRAME_INSET;
+    public static final int COPYCAT_WAND_SLOT_X = PANEL_WIDTH - PANEL_PADDING - SLOT_FRAME_INSET - SLOT_ITEM_SIZE;
+    public static final int REGULAR_WAND_SLOT_X = COPYCAT_WAND_SLOT_X - WandUtils.SLOT_PITCH;
+    public static final int REGULAR_WAND_SLOT_Y = SLOTS_ROW_Y;
+    public static final int COPYCAT_WAND_SLOT_Y = SLOTS_ROW_Y;
+
+    public static final int MODE_WIDGET_X = PANEL_PADDING;
+    public static final int MODE_WIDGET_HEIGHT = 20;
+    public static final int MODE_ROW_Y = SLOTS_ROW_Y + SLOT_ITEM_SIZE + SLOT_FRAME_INSET + SECTION_GAP;
+
+    public static final int INVENTORY_LABEL_HEIGHT = 11;
+
+    public WandConfigMenu(int pContainerId, Inventory inv, InteractionHand hand) {
         super (ModMenuTypes.WAND_CONFIG_MENU.get(), pContainerId);
 
-        this.wandHand = pHand;
-        this.wandItem = pPlayerInventory.player.getItemInHand(pHand);
+        this.wandHand = hand;
+        this.wandItem = inv.player.getItemInHand(hand);
 
         this.initialModeIndex = this.wandItem.getOrDefault(
                 ModDataComponents.WAND_MODE.get(), WandMode.SINGLE).ordinal();
@@ -55,11 +75,29 @@ public class WandConfigMenu extends AbstractContainerMenu{
         loadBlockIntoSlot(regularSlotHandler, ModDataComponents.WAND_BLOCK_REGULAR.get());
         this.addSlot(new WandBlockSlot(regularSlotHandler, 0, REGULAR_WAND_SLOT_X, REGULAR_WAND_SLOT_Y));
 
-        loadBlockIntoSlot(copycatSlotHandler, ModDataComponents.WAND_BLOCK_COPYCAT.get());
+        Item storedCopycat = WandUtils.getCopycatItem(wandItem);
+        if (storedCopycat != null) {
+            copycatSlotHandler.setStackInSlot(0, new ItemStack(storedCopycat));
+        }
         this.addSlot(new WandBlockSlot(copycatSlotHandler, 0, COPYCAT_WAND_SLOT_X, COPYCAT_WAND_SLOT_Y));
 
-        layoutPlayerInventory(pPlayerInventory);
+        WandUtils.addPlayerInventory(this::addSlot, inv, 8, getInventoryY());
+    }
 
+    private static int contentBottomY() {
+        return MODE_ROW_Y + MODE_WIDGET_HEIGHT;
+    }
+
+    public int getInventoryY() {
+        return contentBottomY() + SECTION_GAP + INVENTORY_LABEL_HEIGHT;
+    }
+
+    public int getHotbarY() {
+        return WandUtils.hotbarY(getInventoryY());
+    }
+
+    public int getPanelHeight() {
+        return getHotbarY() + WandUtils.SLOT_PITCH + PANEL_PADDING;
     }
 
     private void loadBlockIntoSlot(WandSlotHandler handler, DataComponentType<Block> component) {
@@ -97,18 +135,20 @@ public class WandConfigMenu extends AbstractContainerMenu{
 
     private void onCopycatSlotChanged() {
         ItemStack storedStack = copycatSlotHandler.getStackInSlot(0);
-        Block newBlock = storedStack.isEmpty() ? null
-                : storedStack.getItem() instanceof BlockItem bi ? bi.getBlock() : null;
-        Block currentBlock = wandItem.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+        Item newItem = storedStack.isEmpty() ? null : storedStack.getItem();
+        Block newBlock = (newItem instanceof BlockItem bi) ? bi.getBlock() : null;
+        Item currentItem = WandUtils.getCopycatItem(wandItem);
 
-        if (newBlock != currentBlock) {
+        if (newItem != currentItem) {
             if (newBlock == null) {
                 wandItem.remove(ModDataComponents.WAND_BLOCK_COPYCAT.get());
+                wandItem.remove(ModDataComponents.WAND_ITEM_COPYCAT.get());
                 wandItem.set(ModDataComponents.WAND_MATERIALS.get(), WandMaterialComponent.createEmptyDefault());
             } else {
                 wandItem.set(ModDataComponents.WAND_BLOCK_COPYCAT.get(), newBlock);
+                wandItem.set(ModDataComponents.WAND_ITEM_COPYCAT.get(), storedStack.getItem());
                 wandItem.set(ModDataComponents.WAND_MATERIALS.get(),
-                        CopycatSpecs.get(newBlock)
+                        CopycatSpecs.get(newItem)
                                 .map(s -> new WandMaterialComponent(new CompoundTag(), new HashMap<>(s.defaults())))
                                 .orElse(WandMaterialComponent.createEmptyDefault()));
             }
@@ -202,22 +242,5 @@ public class WandConfigMenu extends AbstractContainerMenu{
             this.broadcastChanges();
         }
         return ItemStack.EMPTY;
-    }
-
-    /**
-     * draws the players inventory
-     * TODO theres gotta be a more automated way to do this right? see if it can be written once and imported everywhere else
-     * @param pPlayerInventory the players inventory to draw
-     */
-    private void layoutPlayerInventory(Inventory pPlayerInventory) {
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(pPlayerInventory, col + row * 9 + 9, INVENTORY_START_X + col * 18, INVENTORY_START_Y + row * 18));
-            }
-        }
-
-        for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(pPlayerInventory, col, 8 + col * 18, HOTBAR_START_Y));
-        }
     }
 }

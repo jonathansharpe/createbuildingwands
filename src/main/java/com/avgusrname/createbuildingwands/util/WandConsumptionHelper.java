@@ -65,7 +65,7 @@ public class WandConsumptionHelper {
                     ModDataComponents.WAND_MATERIALS.get(), WandMaterialComponent.createEmptyDefault()
             );
 
-            int perPlacement = CopycatSpecs.get(copycatBlock)
+            int perPlacement = CopycatSpecs.forWand(wand)
                     .filter(s -> s.partStyle().hasSlider())
                     .map(s -> s.partKeys().stream()
                             .mapToInt(k -> parseIntOr(component.blockStateProps().get(k), 0))
@@ -74,7 +74,7 @@ public class WandConsumptionHelper {
 
             perPlacement = Math.max(1, perPlacement);
 
-            required.add(new ItemStack(copycatBlock.asItem(), count * perPlacement));
+            required.add(new ItemStack(WandUtils.getCopycatItem(wand), count * perPlacement));
 
             Block regularBlock = wand.get(ModDataComponents.WAND_BLOCK_REGULAR.get());
             if (regularBlock != null) required.add(new ItemStack(regularBlock.asItem(), count));
@@ -84,12 +84,12 @@ public class WandConsumptionHelper {
 
         long activeParts = getActiveParts(multiState, component);
 
-        boolean multiply = CopycatSpecs.get(copycatBlock)
+        boolean multiply = CopycatSpecs.forWand(wand)
                 .map(CopycatConfigSpec::partsMultiplyItemCost)
                 .orElse(true);
         int perPlacement = multiply ? (int) activeParts : 1;
 
-        required.add(new ItemStack(copycatBlock.asItem(), count * perPlacement));
+        required.add(new ItemStack(WandUtils.getCopycatItem(wand), count * perPlacement));
 
         MaterialItemStorage storage = component.toStorage(copycatBlock, registries);
         Set<Item> seen = new HashSet<>();

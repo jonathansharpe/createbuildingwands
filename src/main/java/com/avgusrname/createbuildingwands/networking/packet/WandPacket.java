@@ -60,10 +60,14 @@ public record WandPacket(WandCommand command, int value, Optional<WandMode> wand
             }
             case OPEN_MULTISTATE_CONFIG_MENU -> {
                 if (player instanceof ServerPlayer sp) {
-                    Block copycat = wand.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
-                    if (!CopycatSpecs.open(sp, copycat, payload.hand())) {
-                        CreateBuildingWands.LOGGER.warn("No config menu for block {}", copycat);
+                    if (!CopycatSpecs.open(sp, wand, payload.hand())) {
+                        CreateBuildingWands.LOGGER.warn("No config menu for block wand copycat");
                     }
+                }
+            }
+            case OPEN_WAND_CONFIG_MENU -> {
+                if (player instanceof ServerPlayer sp && wand.getItem() instanceof AndesiteWandItem wandItem) {
+                    sp.openMenu(wandItem.getMenuProvider(payload.hand()), buf -> buf.writeEnum(payload.hand()));
                 }
             }
         }
@@ -71,6 +75,7 @@ public record WandPacket(WandCommand command, int value, Optional<WandMode> wand
 
     public enum WandCommand {
         SET_MODE,
-        OPEN_MULTISTATE_CONFIG_MENU
+        OPEN_MULTISTATE_CONFIG_MENU,
+        OPEN_WAND_CONFIG_MENU
     }
 }
