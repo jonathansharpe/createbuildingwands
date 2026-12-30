@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENUS =
-        DeferredRegister.create(Registries.MENU, CreateBuildingWands.MODID);
+        DeferredRegister.create(Registries.MENU, CreateBuildingWands.MOD_ID);
     
     public static final DeferredHolder<MenuType<?>, MenuType<WandConfigMenu>> WAND_CONFIG_MENU =
         registerMenuType("wand_config_menu", WandConfigMenu::new);

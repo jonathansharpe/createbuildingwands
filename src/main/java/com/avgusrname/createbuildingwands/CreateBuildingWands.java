@@ -25,11 +25,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.minecraft.world.entity.player.Player;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
-@Mod(value = CreateBuildingWands.MODID, dist = Dist.CLIENT)
+@Mod(value = CreateBuildingWands.MOD_ID, dist = Dist.CLIENT)
 public class CreateBuildingWands {
-    public static final String MODID = "createbuildingwands";
+    public static final String MOD_ID = "createbuildingwands";
 
-    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public CreateBuildingWands(IEventBus modEventBus) {
         ModCreativeModeTabs.register(modEventBus);
@@ -41,7 +41,7 @@ public class CreateBuildingWands {
     }
     
     // supposed client side event handler
-    @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
+    @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
     public static class ClientSetupEvents {
 
         @SubscribeEvent

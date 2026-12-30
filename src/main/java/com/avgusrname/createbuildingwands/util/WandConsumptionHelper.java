@@ -1,18 +1,15 @@
 package com.avgusrname.createbuildingwands.util;
 
-import com.avgusrname.createbuildingwands.CreateBuildingWands;
 import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.copycatsplus.copycats.foundation.copycat.multistate.IMultiStateCopycatBlock;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
-import com.ibm.icu.impl.ReplaceableUCharacterIterator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -66,7 +63,7 @@ public class WandConsumptionHelper {
                     ModDataComponents.WAND_MATERIALS.get(), WandMaterialComponent.createEmptyDefault()
             );
 
-            int perPlacement = CopycatSpecs.forWand(wand)
+            int perPlacement = CopycatSpecs.getCopycatItemFromWand(wand)
                     .filter(s -> s.partStyle().hasSlider())
                     .map(s -> s.partKeys().stream()
                             .mapToInt(k -> parseIntOr(component.blockStateProps().get(k), 0))
@@ -85,7 +82,7 @@ public class WandConsumptionHelper {
 
         long activeParts = getActiveParts(multiState, component);
 
-        boolean multiply = CopycatSpecs.forWand(wand)
+        boolean multiply = CopycatSpecs.getCopycatItemFromWand(wand)
                 .map(CopycatConfigSpec::partsMultiplyItemCost)
                 .orElse(true);
         int perPlacement = multiply ? (int) activeParts : 1;

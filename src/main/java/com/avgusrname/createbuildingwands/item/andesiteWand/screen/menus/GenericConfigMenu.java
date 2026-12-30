@@ -34,7 +34,7 @@ public class GenericConfigMenu extends MultiStateConfigMenu {
 
     private static CopycatConfigSpec specFor(Inventory inv, InteractionHand hand) {
         Block block = inv.player.getItemInHand(hand).get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
-        return CopycatSpecs.forWand(inv.player.getItemInHand(hand)).orElseThrow(
+        return CopycatSpecs.getCopycatItemFromWand(inv.player.getItemInHand(hand)).orElseThrow(
                 () -> new IllegalStateException("No config spec for wand block " + block));
     }
     private static int slotCountFor(Inventory inv, InteractionHand hand) {

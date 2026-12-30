@@ -11,11 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -24,8 +22,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static com.avgusrname.createbuildingwands.util.WandUtils.INVENTORY_LABEL_HEIGHT;
 
 public class WandConfigScreen extends AbstractContainerScreen<WandConfigMenu> {
     // private static final ResourceLocation GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "textures/gui/wandconfig/wand_gui.png");
@@ -87,7 +83,7 @@ public class WandConfigScreen extends AbstractContainerScreen<WandConfigMenu> {
 
     private void updateConfigureButton() {
         if (configureButton == null) return;
-        boolean configurable = CopycatSpecs.forWand(this.menu.getWandItem()).isPresent();
+        boolean configurable = CopycatSpecs.getCopycatItemFromWand(this.menu.getWandItem()).isPresent();
 
         configureButton.active = configurable;
         configureButton.setMessage(Component.literal(

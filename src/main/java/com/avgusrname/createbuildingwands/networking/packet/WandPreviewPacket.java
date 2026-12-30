@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 public record WandPreviewPacket(List<BlockPos> positions, Optional<ItemStack> targetStack) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<WandPreviewPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "wand_preview"));
+    public static final CustomPacketPayload.Type<WandPreviewPacket> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MOD_ID, "wand_preview"));
 
     public static final StreamCodec<ByteBuf, List<BlockPos>> POSITIONS_CODEC =
         BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list());

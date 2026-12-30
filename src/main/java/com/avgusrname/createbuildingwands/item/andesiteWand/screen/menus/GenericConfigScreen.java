@@ -4,8 +4,8 @@ import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.WandMaterialComponent;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatConfigSpec;
+import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ChoiceControl;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ConfigControl;
-import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.ConfigControlRegistry;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.uiUtils.SliderControl;
 import com.avgusrname.createbuildingwands.networking.packet.MultiStateTogglePacket;
 import com.avgusrname.createbuildingwands.networking.packet.WandPacket;
@@ -102,7 +102,12 @@ public class GenericConfigScreen extends AbstractContainerScreen<GenericConfigMe
     }
 
     private void buildControls() {
-        List<ConfigControl> all = new ArrayList<>(ConfigControlRegistry.get(menu.getCopycatBlock()));
+        List<ConfigControl> all = new ArrayList<>();
+
+        spec.choices().forEach((prop, options) -> {
+          String fallback = spec.defaults().getOrDefault(prop, options.get(0));
+          all.add(new ChoiceControl(prop, options, fallback));
+        });
 
         if (spec.partStyle().hasSlider()) {
             for (int i = 0; i < spec.partKeys().size(); i++) {

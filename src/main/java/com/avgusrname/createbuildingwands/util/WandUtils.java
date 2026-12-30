@@ -47,7 +47,7 @@ public class WandUtils {
         Block block = wand.get(ModDataComponents.WAND_BLOCK_COPYCAT.get());
         if (block instanceof IMultiStateCopycatBlock ms) return ms.storageProperties();
 
-        return CopycatSpecs.forWand(wand)
+        return CopycatSpecs.getCopycatItemFromWand(wand)
                 .filter(s -> s.partStyle().hasMaterialSlot())
                 .map(s -> Set.copyOf(s.partKeys()))
                 .orElse(Set.of(WandMaterialComponent.SINGLE_PART_KEY));

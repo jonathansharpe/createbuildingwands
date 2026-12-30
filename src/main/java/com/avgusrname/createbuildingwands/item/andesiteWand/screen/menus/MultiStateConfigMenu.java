@@ -7,7 +7,6 @@ import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.MultiStateMaterialSlotHandler;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.PartStyle;
 import com.avgusrname.createbuildingwands.util.WandUtils;
-import com.copycatsplus.copycats.Copycats;
 import com.copycatsplus.copycats.foundation.copycat.multistate.MaterialItemStorage;
 import com.simibubi.create.AllBlocks;
 import net.minecraft.core.HolderLookup;
@@ -56,7 +55,7 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
         super(type, id);
         this.player = inv.player;
         this.wandHand = hand;
-        this.spec = CopycatSpecs.forWand(player.getItemInHand(hand)).orElseThrow(
+        this.spec = CopycatSpecs.getCopycatItemFromWand(player.getItemInHand(hand)).orElseThrow(
                 () -> new IllegalStateException("No config spec for wand copycat")
         );
         this.slotCount = spec.partStyle().hasMaterialSlot() ? spec.partKeys().size() : 0;
@@ -81,14 +80,13 @@ public class MultiStateConfigMenu extends AbstractContainerMenu {
     public InteractionHand getWandHand() { return wandHand; }
     public ItemStack getWandStack() { return player.getItemInHand(wandHand);}
     public ItemStack getWandItem() { return getWandStack(); }
-    public Block getCopycatBlock() { return getWandStack().get(ModDataComponents.WAND_BLOCK_COPYCAT.get()); }
     public List<String> getOrderedKeys() { return spec.partKeys(); }
 
     private int rowCount() {
         return Math.max(1, (int) Math.ceil(spec.partKeys().size() / (double) spec.columns()));
     }
     private int choiceRows() {
-        return (int) spec.editableProps().stream().filter(p -> !spec.partKeys().contains(p)).count();
+      return spec.choices().size();
     }
 
     protected int[] getComponentCoordinates(int i) {

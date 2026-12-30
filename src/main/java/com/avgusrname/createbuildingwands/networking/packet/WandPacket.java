@@ -3,7 +3,6 @@ package com.avgusrname.createbuildingwands.networking.packet;
 import java.util.Optional;
 
 import com.avgusrname.createbuildingwands.CreateBuildingWands;
-import com.avgusrname.createbuildingwands.component.ModDataComponents;
 import com.avgusrname.createbuildingwands.item.WandMode;
 import com.avgusrname.createbuildingwands.item.andesiteWand.AndesiteWandItem;
 import com.avgusrname.createbuildingwands.item.andesiteWand.screen.copycatUtils.CopycatSpecs;
@@ -16,12 +15,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record WandPacket(WandCommand command, int value, Optional<WandMode> wandMode, InteractionHand hand) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<WandPacket> TYPE = new CustomPacketPayload.Type<>(
-            ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "mode_change"));
+            ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MOD_ID, "mode_change"));
 
     public static final StreamCodec<FriendlyByteBuf, WandCommand> WAND_COMMAND_CODEC = StreamCodec
             .of(FriendlyByteBuf::writeEnum, buf -> buf.readEnum(WandCommand.class));

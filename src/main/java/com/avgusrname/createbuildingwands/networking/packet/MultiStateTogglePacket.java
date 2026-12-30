@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public record MultiStateTogglePacket(String key, String value) implements CustomPacketPayload {
     public static final Type<MultiStateTogglePacket> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MODID, "wand_config")
+            ResourceLocation.fromNamespaceAndPath(CreateBuildingWands.MOD_ID, "wand_config")
     );
 
     public static final StreamCodec<FriendlyByteBuf, MultiStateTogglePacket> STREAM_CODEC =

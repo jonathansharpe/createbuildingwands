@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 
 public class ModCreativeModeTabs {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TAB =
-        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateBuildingWands.MODID);
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CreateBuildingWands.MOD_ID);
     
     public static final Supplier<CreativeModeTab> WANDS_TAB = CREATIVE_MODE_TAB.register("wands_tab", 
             () -> CreativeModeTab.builder()

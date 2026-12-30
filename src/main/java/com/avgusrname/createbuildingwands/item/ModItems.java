@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import com.avgusrname.createbuildingwands.item.andesiteWand.AndesiteWandItem;
 
 public class ModItems {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateBuildingWands.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateBuildingWands.MOD_ID);
 
     public static final DeferredItem<Item> ANDESITE_WAND = ITEMS.register("andesite_wand", 
         () -> new AndesiteWandItem(new Item.Properties().stacksTo(1))

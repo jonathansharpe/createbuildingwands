@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.block.Block;
 
 public class ModDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES =
-        DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, CreateBuildingWands.MODID);
+        DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, CreateBuildingWands.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WandMode>> WAND_MODE = register("wand_mode",
         builder -> builder.persistent(WandMode.CODEC));
